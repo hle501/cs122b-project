@@ -1,0 +1,13 @@
+<component name="ArtifactManager">
+  <artifact type="exploded-war" name="cs122b-winter-2026-one:Web exploded">
+    <output-path>$PROJECT_DIR$/out/artifacts/cs122b_winter_2026_one_Web_exploded</output-path>
+    <root id="root">
+      <element id="javaee-facet-resources" facet="cs122b-winter-2026-one/web/Web" />
+      <element id="directory" name="WEB-INF">
+        <element id="directory" name="classes">
+          <element id="module-output" name="cs122b-winter-2026-one" />
+        </element>
+      </element>
+    </root>
+  </artifact>
+</component>
