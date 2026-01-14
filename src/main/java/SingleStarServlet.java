@@ -55,11 +55,10 @@ public class SingleStarServlet extends HttpServlet {
             //Statement statement = conn.createStatement();
 
             String query = "SELECT s.id, s.name, s.birthYear, " +
-                    "GROUP_CONCAT(DISTINCT m.id) AS movieIds, " +
-                    "GROUP_CONCAT(m.title) AS movieTitles " +
+                    "GROUP_CONCAT(DISTINCT CONCAT(m.id, '__ ', m.title) SEPARATOR ', ') AS movies " +
                     "FROM stars s " +
-                    "JOIN stars_in_movies sim ON s.id = sim.starId " +
-                    "JOIN movies m ON sim.movieId = m.id " +
+                    "LEFT JOIN stars_in_movies sim ON s.id = sim.starId " +
+                    "LEFT JOIN movies m ON sim.movieId = m.id " +
                     "WHERE s.id = ? " +
                     "GROUP BY s.id, s.name, s.birthYear";
 
@@ -79,8 +78,9 @@ public class SingleStarServlet extends HttpServlet {
                 String starId = rs.getString("id");
                 String name = rs.getString("name");
                 Integer birthYear = (Integer) rs.getObject("birthYear");
-                String movieIds[] = rs.getString("movieIds").split(",");
-                String titles[] = rs.getString("movieTitles").split(",");
+                String movies[] = rs.getString("movies").split(",");
+                //String movieIds[] = rs.getString("movieIds").split(",");
+                //String titles[] = rs.getString("movieTitles").split(",");
 
                 // Create a JsonObject based on the data we retrieve from rs
                 JsonObject jsonObject = new JsonObject();
@@ -94,14 +94,14 @@ public class SingleStarServlet extends HttpServlet {
                     jsonObject.addProperty("birthYear", "N/A");
                 }
 
-
                 JsonArray moviesArray = new JsonArray();
 
-                for (int i = 0; i < movieIds.length; i++)
+                for (String movie : movies)
                 {
+                    String[] parts = movie.split("__ ");
                     JsonObject movieJsonObject = new JsonObject();
-                    movieJsonObject.addProperty("movieId", movieIds[i]);
-                    movieJsonObject.addProperty("title", titles[i]);
+                    movieJsonObject.addProperty("movieId", parts[0].trim());
+                    movieJsonObject.addProperty("title", parts[1].trim());
                     moviesArray.add(movieJsonObject);
                 }
 

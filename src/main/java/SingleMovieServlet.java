@@ -57,13 +57,13 @@ public class SingleMovieServlet extends HttpServlet {
             String query = "SELECT m.id, m.title, m.year, m.director, " +
                     "AVG(r.rating) AS rating, " +
                     "GROUP_CONCAT(DISTINCT g.name) AS genres, " +
-                    "GROUP_CONCAT(DISTINCT s.name) AS stars " +
+                    "GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) SEPARATOR ', ') AS stars " +
                     "FROM movies m " +
-                    "JOIN genres_in_movies gim ON m.id = gim.movieId " +
-                    "JOIN genres g ON g.id = gim.genreId " +
-                    "JOIN stars_in_movies sim ON m.id = sim.movieId " +
-                    "JOIN stars s ON sim.starId = s.id " +
-                    "JOIN ratings r ON m.id = r.movieId " +
+                    "LEFT JOIN genres_in_movies gim ON m.id = gim.movieId " +
+                    "LEFT JOIN genres g ON g.id = gim.genreId " +
+                    "LEFT JOIN stars_in_movies sim ON m.id = sim.movieId " +
+                    "LEFT JOIN stars s ON sim.starId = s.id " +
+                    "LEFT JOIN ratings r ON m.id = r.movieId " +
                     "WHERE m.id = ? " +
                     "GROUP BY m.id, m.title, m.year, m.director";
 
@@ -85,8 +85,17 @@ public class SingleMovieServlet extends HttpServlet {
                 int year = rs.getInt("year");
                 String director = rs.getString("director");
                 float rating = rs.getFloat("rating");
-                String genres[] = rs.getString("genres").split(",");
-                String stars[] = rs.getString("stars").split(",");
+
+                String genresStr = rs.getString("genres") == null ? "" : rs.getString("genres");
+                String starsStr  = rs.getString("stars")  == null ? "" : rs.getString("stars");
+
+                String genres[] = genresStr.split(",");
+                String stars[] = starsStr.split(",");
+
+
+                //String genres[] = rs.getString("genres").split(",");
+                //String stars[] = rs.getString("stars").split(",");
+
 
                 // Create a JsonObject based on the data we retrieve from rs
                 JsonObject jsonObject = new JsonObject();
@@ -97,11 +106,18 @@ public class SingleMovieServlet extends HttpServlet {
                 jsonObject.addProperty("rating", rating);
 
                 JsonArray genreArray = new JsonArray();
-                Arrays.stream(genres).forEach(genreArray::add);
+                Arrays.stream(genres).map(String::trim).forEach(genreArray::add);
                 jsonObject.add("genres", genreArray);
 
                 JsonArray starArray = new JsonArray();
-                Arrays.stream(stars).forEach(starArray::add);
+                for (String star : stars) {
+                    if (!star.contains("__ ")) continue;
+                    String[] parts = star.split("__ ");
+                    JsonObject starJsonObject = new JsonObject();
+                    starJsonObject.addProperty("starId", parts[0].trim());
+                    starJsonObject.addProperty("name", parts[1].trim());
+                    starArray.add(starJsonObject);
+                }
                 jsonObject.add("stars", starArray);
 
                 jsonArray.add(jsonObject);
