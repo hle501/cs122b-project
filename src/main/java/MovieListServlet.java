@@ -47,7 +47,36 @@ public class MovieListServlet extends HttpServlet {
             Statement statement = conn.createStatement();
 
             String query = "SELECT m.id, m.title, m.year, m.director, " +
-                    "AVG(r.rating) AS rating, " +
+                    "m.avgRating AS rating, " +
+                    "g.genres, s.stars " +
+                    "FROM " +
+                    "(" +
+                        "SELECT m.id, m.title, m.year, m.director, " +
+                        "IFNULL(AVG(r.rating), 0) AS avgRating " +
+                        "FROM movies m " +
+                        "LEFT JOIN ratings r ON m.id = r.movieId " +
+                        "GROUP BY m.id " +
+                        "ORDER BY avgRating DESC " +
+                        "LIMIT 20" +
+                    ") AS m " +
+                    "LEFT JOIN " +
+                    "(" +
+                        "SELECT gim.movieId, GROUP_CONCAT(DISTINCT g.name) AS genres " +
+                        "FROM genres_in_movies AS gim " +
+                        "LEFT JOIN genres AS g ON g.id = gim.genreId " +
+                        "GROUP BY gim.movieId" +
+                    ") AS g ON m.id = g.movieId " +
+                    "LEFT JOIN " +
+                    "(" +
+                        "SELECT sim.movieId, GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) SEPARATOR ', ') AS stars " +
+                        "FROM stars_in_movies AS sim " +
+                        "LEFT JOIN stars AS s ON s.id = sim.starId " +
+                        "GROUP BY sim.movieId" +
+                    ") AS s ON m.id = s.movieId";
+            /**
+            String query = "SELECT m.id, m.title, m.year, m.director, " +
+                    //"AVG(r.rating) AS rating, " +
+                    "r_avg.avgRating AS rating, " +
                     "GROUP_CONCAT(DISTINCT g.name) AS genres, " +
                     "GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) SEPARATOR ', ') AS stars " +
                     "FROM movies m " +
@@ -55,9 +84,14 @@ public class MovieListServlet extends HttpServlet {
                     "LEFT JOIN genres g ON g.id = gim.genreId " +
                     "LEFT JOIN stars_in_movies sim ON m.id = sim.movieId " +
                     "LEFT JOIN stars s ON sim.starId = s.id " +
-                    "LEFT JOIN ratings r ON m.id = r.movieId " +
-                    "GROUP BY m.id, m.title, m.year, m.director " +
-                    "ORDER BY rating DESC LIMIT 20";
+                    //"LEFT JOIN ratings r ON m.id = r.movieId " +
+                    "LEFT JOIN (" +
+                        "SELECT movieId, AVG(rating) AS avgRating " +
+                        "FROM ratings " +
+                        "GROUP BY movieId " +
+                    ") r_avg ON r_avg.movieId = m.id " +
+                    "GROUP BY m.id " +  //, m.title, m.year, m.director " +
+                    "ORDER BY r_avg.avgRating DESC LIMIT 20";*/
 
             // Perform the query
             ResultSet rs = statement.executeQuery(query);
