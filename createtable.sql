@@ -1,8 +1,9 @@
 SET NAMES utf8mb4;
+SET CHARACTER SET 'utf8mb4';
 
 CREATE DATABASE IF NOT EXISTS moviedb
 DEFAULT CHARACTER SET utf8mb4
-COLLATE utf8mb4_0900_ai_ci;
+COLLATE utf8mb4_unicode_ci;
 
 USE moviedb;
 
