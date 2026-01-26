@@ -1,63 +1,69 @@
+$(document).ready(function () {
+    // Initialize form and containers
+    let search_form = $("#search_form");
+    let browse_by_title = $("#title_browse");
+    let browse_by_genre = $("#genre_list");
 
+    // Initialize
+    submitSearchForm(search_form);
+    browseTitle(browse_by_title);
+    browseGenre(browse_by_genre);
+})
 
-
-function handleMoviesResult(resultData) {
-    if (resultData.length < 1) {
-        console.error("handleMoviesResult failed: " + resultData);
-        return;
-    }
-
-    console.log("handleMoviesResult: populating movies table from resultData");
-
-    // Populate the star table
-    // Find the empty table body by id "star_table_body"
-    let starTableBodyElement = jQuery("#movies-table-body");
-
-    // Iterate through resultData, no more than 10 entries
-    for (let i = 0; i < Math.min(20, resultData.length); i++) {
-
-        // Concatenate the html tags with resultData jsonObject
-        let rowHTML = "";
-        rowHTML += "<tr>";
-        rowHTML += "<th>" +
-            '<a href="single-movie.html?id=' + resultData[i]["movieId"] + '">' +
-            resultData[i]["title"] +
-            '</a>' +
-            "</th>";
-
-        rowHTML += "<th>" + resultData[i]["year"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["director"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["genres"].join("/") + "</th>";
-
-        rowHTML += "<th>";
-        let stars = resultData[i]["stars"];
-        for (let j = 0; j < stars.length; j++) {
-            rowHTML += '<a href="single-star.html?id=' + stars[j]["starId"] + '">' +
-                stars[j]["name"] +
-                '</a>';
-            if (j < stars.length - 1) {
-                rowHTML += ", ";
-            }
-        }
-        rowHTML += "</th>";
-
-        rowHTML += "<th>" + resultData[i]["rating"] + "/10</th>";
-        rowHTML += "</tr>";
-
-        // Append the row created to the table body, which will refresh the page
-        starTableBodyElement.append(rowHTML);
-    }
-}
 
 
 /**
- * Once this .js is loaded, following scripts will be executed by the browser
+ * Submit the form content with POST method
+ * @param formSubmitEvent
  */
+function submitSearchForm(form) {
+    //console.log("Loaded latest index.js");
+    console.log("submit search form");
 
-// Makes the HTTP GET request and registers on success callback function handleStarResult
-jQuery.ajax({
-    dataType: "json", // Setting return data type
-    method: "GET", // Setting request method
-    url: "api/movies", // Setting request url, which is mapped by StarsServlet in Stars.java
-    success: (resultData) => handleMoviesResult(resultData) // Setting callback function to handle data returned successfully by the StarsServlet
-});
+    form.submit(function(event) {
+        event.preventDefault();
+        const params = form.serialize(); // title=...&year=... etc
+        window.location.href = "movie-list.html?" + params;
+    });
+}
+
+function browseTitle(container) {
+    console.log("browse title");
+    const letters = ["*"];
+    for (let i = 65; i <= 90; i++) {
+        letters.push(String.fromCharCode(i));
+    }
+
+    let rowHTML = "";
+    for (let j = 0; j < letters.length; j++) {
+        rowHTML += '<a href="movie-list.html?startsWith=' + letters[j] + '">' +
+            letters[j] + '</a>';
+    }
+    container.append(rowHTML);
+}
+
+function browseGenre(container) {
+    $.ajax({
+        url: "api/genres",   // Your GenreServlet URL
+        method: "GET",
+        dataType: "json",
+        success: function(genres) {
+            genres.forEach(function(genre) {
+                let link = $("<a>")
+                    .attr("href", "movie-list.html?genre=" + encodeURIComponent(genre.name))
+                    .text(genre.name);
+                    //.css({"margin-right": "5px"});
+                container.append(link);
+            });
+        },
+        error: function(xhr, status, error) {
+            console.error("Error fetching genres:", error);
+        }
+    });
+}
+
+
+
+// Bind the submit action of the form to a handler function
+//search_form.submit(submitSearchForm);
+

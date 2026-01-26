@@ -16,6 +16,7 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
 
 @WebServlet(name = "MovieListServlet", urlPatterns = "/api/movies")
 public class MovieListServlet extends HttpServlet {
@@ -48,6 +49,47 @@ public class MovieListServlet extends HttpServlet {
             // Declare our statement
             Statement statement = conn.createStatement();
 
+            String qTitle = request.getParameter("title");
+            String qYear = request.getParameter("year");
+            String qDirector = request.getParameter("director");
+            String qStar = request.getParameter("star");
+            String qGenre = request.getParameter("genre");
+            String startsWith = request.getParameter("startsWith");
+
+            ArrayList<String> conditions = new ArrayList<>();
+
+            if (qTitle != null && !qTitle.isEmpty()) {
+                conditions.add("m.title LIKE '%" + qTitle.trim() + "%'");
+            }
+            if (qYear != null && !qYear.isEmpty()) {
+                conditions.add("m.year = " + qYear.trim());
+            }
+            if (qDirector != null && !qDirector.isEmpty()) {
+                conditions.add("m.director LIKE '%" + qDirector.trim() + "%'");
+            }
+            if (qStar != null && !qStar.isEmpty()) {
+                conditions.add("s.stars LIKE '%" + qStar.trim() + "%'");
+            }
+            if (qGenre != null && !qGenre.isEmpty()) {
+                conditions.add("g.genres LIKE '%" + qGenre.trim() + "%'");
+            }
+            if (startsWith != null && !startsWith.isEmpty()) {
+                if (startsWith.equals("*")) {
+                    conditions.add("m.title REGEXP '^[^A-Za-z0-9]'");
+                } else {
+                    conditions.add("m.title LIKE '" + startsWith.trim() + "%'");
+
+                }
+            }
+            String dynQuery = "";
+            String orderLimit = "";
+
+            if (!conditions.isEmpty()) {
+                dynQuery = " WHERE " + String.join(" AND ", conditions);
+            } else {
+                orderLimit = " ORDER BY m.avgRating DESC LIMIT 20";
+            }
+
             String query = "SELECT m.id, m.title, m.year, m.director, " +
                     "m.avgRating AS rating, " +
                     "g.genres, s.stars " +
@@ -58,8 +100,8 @@ public class MovieListServlet extends HttpServlet {
                         "FROM movies m " +
                         "LEFT JOIN ratings r ON m.id = r.movieId " +
                         "GROUP BY m.id " +
-                        "ORDER BY avgRating DESC " +
-                        "LIMIT 20" +
+                        //"ORDER BY avgRating DESC " +
+                        //"LIMIT 20" +
                     ") AS m " +
                     "LEFT JOIN " +
                     "(" +
@@ -74,26 +116,8 @@ public class MovieListServlet extends HttpServlet {
                         "FROM stars_in_movies AS sim " +
                         "LEFT JOIN stars AS s ON s.id = sim.starId " +
                         "GROUP BY sim.movieId" +
-                    ") AS s ON m.id = s.movieId";
-            /**
-            String query = "SELECT m.id, m.title, m.year, m.director, " +
-                    //"AVG(r.rating) AS rating, " +
-                    "r_avg.avgRating AS rating, " +
-                    "GROUP_CONCAT(DISTINCT g.name) AS genres, " +
-                    "GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) SEPARATOR ', ') AS stars " +
-                    "FROM movies m " +
-                    "LEFT JOIN genres_in_movies gim ON m.id = gim.movieId " +
-                    "LEFT JOIN genres g ON g.id = gim.genreId " +
-                    "LEFT JOIN stars_in_movies sim ON m.id = sim.movieId " +
-                    "LEFT JOIN stars s ON sim.starId = s.id " +
-                    //"LEFT JOIN ratings r ON m.id = r.movieId " +
-                    "LEFT JOIN (" +
-                        "SELECT movieId, AVG(rating) AS avgRating " +
-                        "FROM ratings " +
-                        "GROUP BY movieId " +
-                    ") r_avg ON r_avg.movieId = m.id " +
-                    "GROUP BY m.id " +  //, m.title, m.year, m.director " +
-                    "ORDER BY r_avg.avgRating DESC LIMIT 20";*/
+                    ") AS s ON m.id = s.movieId " + dynQuery + orderLimit;
+
 
             // Perform the query
             ResultSet rs = statement.executeQuery(query);

@@ -11,7 +11,7 @@ function handleLoginResult(resultData) {
     console.log(resultData);
     console.log(resultData["status"]);
 
-    // If login succeeds, it will redirect the user to index.html
+    // If login succeeds, it will redirect the user to movie-list.html
     if (resultData["status"] === "success") {
         window.location.replace("index.html");
     } else {
