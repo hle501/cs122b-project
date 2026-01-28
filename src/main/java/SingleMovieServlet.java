@@ -58,13 +58,22 @@ public class SingleMovieServlet extends HttpServlet {
 
             String query = "SELECT m.id, m.title, m.year, m.director, " +
                     "AVG(r.rating) AS rating, " +
-                    "GROUP_CONCAT(DISTINCT g.name) AS genres, " +
-                    "GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) SEPARATOR ', ') AS stars " +
+                    "GROUP_CONCAT(DISTINCT g.name ORDER BY g.name ASC) AS genres, " +
+                    "GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) " +
+                                        "ORDER BY count_movies.movie_ct DESC, s.name ASC SEPARATOR ', ') AS stars " +
                     "FROM movies m " +
                     "LEFT JOIN genres_in_movies gim ON m.id = gim.movieId " +
                     "LEFT JOIN genres g ON g.id = gim.genreId " +
                     "LEFT JOIN stars_in_movies sim ON m.id = sim.movieId " +
                     "LEFT JOIN stars s ON sim.starId = s.id " +
+
+                    "LEFT JOIN " +
+                    "(" +
+                        "SELECT starId AS sId, COUNT(movieId) AS movie_ct " +
+                        "FROM stars_in_movies " +
+                        "GROUP BY starId" +
+                    ") AS count_movies ON count_movies.sId = sim.starId " +
+
                     "LEFT JOIN ratings r ON m.id = r.movieId " +
                     "WHERE m.id = ? " +
                     "GROUP BY m.id, m.title, m.year, m.director";
@@ -115,6 +124,10 @@ public class SingleMovieServlet extends HttpServlet {
                 for (String star : stars) {
                     if (!star.contains("__ ")) continue;
                     String[] parts = star.split("__ ");
+                    if (parts.length < 2) {
+                        // skip this entry or handle gracefully
+                        continue;
+                    }
                     JsonObject starJsonObject = new JsonObject();
                     starJsonObject.addProperty("starId", parts[0].trim());
                     starJsonObject.addProperty("name", parts[1].trim());

@@ -109,15 +109,15 @@ public class MovieListServlet extends HttpServlet {
             String limitOffset = " LIMIT " + qLimit + " OFFSET " + ((qPage - 1) * qLimit);
 
             String query = "SELECT m.id, m.title AS title, m.year, m.director, " +
-                    "m.avgRating AS rating, " +
+                    "m.rating AS rating, " +
                     "g.genres, s.stars " +
                     "FROM " +
                     "(" +
-                        "SELECT m.id, m.title, m.year, m.director, " +
-                        "IFNULL(AVG(r.rating), 0) AS avgRating " +
+                        "SELECT m.id, m.title AS title, m.year, m.director, " +
+                        "IFNULL(AVG(r.rating), 0) AS rating " +
                         "FROM movies m " +
                         "LEFT JOIN ratings r ON m.id = r.movieId " +
-                        "GROUP BY m.id " +
+                        "GROUP BY m.id " + sortBy +
                         //"ORDER BY avgRating DESC " +
                         //"LIMIT 20" +
                     ") AS m " +
@@ -130,28 +130,43 @@ public class MovieListServlet extends HttpServlet {
                     ") AS g ON m.id = g.movieId " +
                     "LEFT JOIN " +
                     "(" +
-                        "SELECT ms.movieId, GROUP_CONCAT(DISTINCT CONCAT(ms.starId, '__ ', ms.name) " +
-                                                            "ORDER BY count_movies.movie_ct DESC, ms.name ASC SEPARATOR ', ') AS stars " +
-                        //"FROM stars_in_movies AS sim " +
-                        //"LEFT JOIN stars AS s ON s.id = sim.starId " +
-                        "FROM " +
-                        "(" +
-                            "SELECT sim.movieId, sim.starId, s.name " +
-                            "FROM stars_in_movies AS sim " +
-                            "LEFT JOIN stars AS s ON s.id = sim.starId" +
-
-                        ") AS ms " +
+                        "SELECT sim.movieId, GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) " +
+                                                            "ORDER BY count_movies.movie_ct DESC, s.name ASC SEPARATOR ', ') AS stars " +
+                        "FROM stars_in_movies AS sim " +
+                        "LEFT JOIN stars AS s ON s.id = sim.starId " +
                         "LEFT JOIN " +
                         "(" +
-                            "SELECT sim.starId, COUNT(sim.movieId) AS movie_ct " +
-                            "FROM stars_in_movies AS sim " +
-                            "GROUP BY sim.starId" +
-                        ") AS count_movies ON ms.starId = count_movies.starId " +
+                            "SELECT starId AS sId, COUNT(movieId) AS movie_ct " +
+                            "FROM stars_in_movies " +
+                            "GROUP BY starId" +
+                        ") AS count_movies ON sim.starId = count_movies.sId " +
 
-                        "GROUP BY ms.movieId" +
-                    ") AS s ON m.id = s.movieId " + dynQuery +
-                    //" ORDER BY rating DESC "
-                    sortBy + limitOffset;
+                        "GROUP BY sim.movieId" +
+                    ") AS s ON m.id = s.movieId " +
+                    dynQuery + limitOffset;
+
+
+            /**String query = "SELECT m.id, m.title AS title, m.year, m.director, " +
+                    "IFNULL(AVG(r.rating), 0) AS rating, " +
+                    "GROUP_CONCAT(DISTINCT g.name ORDER BY g.name ASC) AS genres, " +
+                    "GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) " +
+                                        "ORDER BY count_movies.movie_ct DESC, s.name ASC SEPARATOR ', ') AS stars " +
+                    "FROM movies m " +
+                    "LEFT JOIN genres_in_movies gim ON m.id = gim.movieId " +
+                    "LEFT JOIN genres g ON g.id = gim.genreId " +
+                    "LEFT JOIN stars_in_movies sim ON m.id = sim.movieId " +
+                    "LEFT JOIN stars s ON sim.starId = s.id " +
+
+                    "LEFT JOIN " +
+                    "(" +
+                        "SELECT starId AS sId, COUNT(movieId) AS movie_ct " +
+                        "FROM stars_in_movies " +
+                        "GROUP BY starId" +
+                    ") AS count_movies ON count_movies.sId = sim.starId " +
+
+                    "LEFT JOIN ratings r ON m.id = r.movieId " +
+                    dynQuery + //WHERE
+                    "GROUP BY m.id, m.title, m.year, m.director" + sortBy + limitOffset;*/
 
             // Declare our statement
             Statement statement = conn.createStatement();
@@ -192,6 +207,10 @@ public class MovieListServlet extends HttpServlet {
                 for(int i = 0; i < Math.min(3, stars.length); i++)
                 {
                     String[] parts = stars[i].split("__ ");
+                    if (parts.length < 2) {
+                        // skip this entry or handle gracefully
+                        continue;
+                    }
                     JsonObject starJsonObject = new JsonObject();
                     starJsonObject.addProperty("starId", parts[0].trim());
                     starJsonObject.addProperty("name", parts[1].trim());

@@ -57,7 +57,9 @@ public class SingleStarServlet extends HttpServlet {
             //Statement statement = conn.createStatement();
 
             String query = "SELECT s.id, s.name, s.birthYear, " +
-                    "GROUP_CONCAT(DISTINCT CONCAT(m.id, '__ ', m.title) SEPARATOR ', ') AS movies " +
+                    "GROUP_CONCAT(DISTINCT CONCAT(m.id, '__ ', m.title) " +
+                                    "ORDER BY m.year IS NULL, m.year DESC, m.title ASC SEPARATOR '\n') AS movies " +
+                    //
                     "FROM stars s " +
                     "LEFT JOIN stars_in_movies sim ON s.id = sim.starId " +
                     "LEFT JOIN movies m ON sim.movieId = m.id " +
@@ -80,7 +82,7 @@ public class SingleStarServlet extends HttpServlet {
                 String starId = rs.getString("id");
                 String name = rs.getString("name");
                 Integer birthYear = (Integer) rs.getObject("birthYear");
-                String movies[] = rs.getString("movies").split(",");
+                String movies[] = rs.getString("movies").split("\n");
                 //String movieIds[] = rs.getString("movieIds").split(",");
                 //String titles[] = rs.getString("movieTitles").split(",");
 
@@ -101,6 +103,10 @@ public class SingleStarServlet extends HttpServlet {
                 for (String movie : movies)
                 {
                     String[] parts = movie.split("__ ");
+                    if (parts.length < 2) {
+                        // skip this entry or handle gracefully
+                        continue;
+                    }
                     JsonObject movieJsonObject = new JsonObject();
                     movieJsonObject.addProperty("movieId", parts[0].trim());
                     movieJsonObject.addProperty("title", parts[1].trim());

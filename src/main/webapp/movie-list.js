@@ -30,7 +30,16 @@ function handleMoviesResult(resultData) {
 
         rowHTML += "<th>" + resultData[i]["year"] + "</th>";
         rowHTML += "<th>" + resultData[i]["director"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["genres"].join("/") + "</th>";
+        //rowHTML += "<th>" + resultData[i]["genres"].join("/") + "</th>";
+
+        rowHTML += "<th>";
+        let genreArray = resultData[i]["genres"];
+        for (let i = 0; i < genreArray.length; i++) {
+            rowHTML += '<a href="movie-list.html?genre=' + genreArray[i] + '">' +
+                genreArray[i] + '</a>';
+            if (i < genreArray.length - 1) rowHTML += " / ";
+        }
+        rowHTML += "</th>";
 
         rowHTML += "<th>";
         let stars = resultData[i]["stars"];

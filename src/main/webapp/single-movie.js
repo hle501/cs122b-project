@@ -29,8 +29,16 @@ function handleSingleMovieResult(resultData) {
     console.log("handleSingleMovieResult: adding director and genres from resultData");
 
     let movieDirectorGenres = jQuery("#movie_director_genres");
-    movieDirectorGenres.append("<p>Directed By " + resultData[0]["director"] +
-        " | " + resultData[0]["genres"].join("/") + "</p>");
+    //movieDirectorGenres.append("<p>Directed By " + resultData[0]["director"] +
+    //    " | " + resultData[0]["genres"].join("/") + "</p>");
+    let htmlString = "<p>Directed By " + resultData[0]["director"] + " | ";
+    let genreArray = resultData[0]["genres"];
+    for (let i = 0; i < genreArray.length; i++) {
+        htmlString += '<a href="movie-list.html?genre=' + genreArray[i] + '">' +
+            genreArray[i] + '</a>';
+        if (i < genreArray.length - 1) htmlString += " / ";
+    }
+    movieDirectorGenres.append(htmlString + "</p>");
 
     console.log("handleSingleMovieResult: populating stars table from resultData");
     let starTableBodyElement = jQuery("#movie-stars-body");
