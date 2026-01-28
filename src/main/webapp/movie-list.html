@@ -16,8 +16,27 @@
 font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
 
 <div class="container mt-3">
-    <h1>Top 20 Movies</h1>
+    <h1>Movie List</h1>
     <!--<ul id="movies"></ul>-->
+    <label for="pageLimit">Select # of movies:</label>
+    <select name="pageLimit" id="pageLimit">
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+    </select>
+
+    <label for="sortMenu">Sort by title and rating:</label>
+    <select name="sortMenu" id="sortMenu">
+        <option value="title ASC, rating ASC">Title &uarr; Rating &uarr;</option>
+        <option value="title ASC, rating DESC">Title &uarr; Rating &darr;</option>
+        <option value="title DESC, rating ASC">Title &darr; Rating &uarr;</option>
+        <option value="title DESC, rating DESC">Title &darr; Rating &darr;</option>
+        <option value="rating ASC, title ASC">Rating &uarr; Title &uarr;</option>
+        <option value="rating ASC, title DESC">Rating &uarr; Title &darr;</option>
+        <option value="rating DESC, title ASC">Rating &darr; Title &uarr;</option>
+        <option value="rating DESC, title DESC">Rating &darr; Title &darr;</option>
+    </select>
 
     <table id="movies-table" class="table table-striped table-hover table-bordered">
         <thead class="thead-dark">
@@ -32,7 +51,16 @@ font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
         </thead>
         <tbody id="movies-table-body"></tbody>
     </table>
+
+    <button id="prevBtn">Prev</button>
+    <span id="pageIndicator"></span>
+    <button id="nextBtn">Next</button>
 </div>
+
+<!--<div id="pagination-controls">
+
+
+</div>-->
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>

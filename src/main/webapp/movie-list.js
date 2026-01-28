@@ -1,15 +1,20 @@
 
+
+
 function handleMoviesResult(resultData) {
-    if (resultData.length < 1) {
-        console.error("handleMoviesResult failed: " + resultData);
+    if (resultData.length === 0) {
+        if (page > 1) page--;
+        else console.error("No movies found.");
         return;
     }
+    $("#prevBtn").prop("disabled", page === 1);
+    $("#nextBtn").prop("disabled", resultData.length < limit);
 
     console.log("handleMoviesResult: populating movies table from resultData");
 
     // Populate the star table
     // Find the empty table body by id "star_table_body"
-    let starTableBodyElement = jQuery("#movies-table-body");
+    let movieTableBodyElement = jQuery("#movies-table-body");
 
     // Iterate through resultData, no more than 10 entries
     for (let i = 0; i < resultData.length; i++) {
@@ -43,9 +48,11 @@ function handleMoviesResult(resultData) {
         rowHTML += "</tr>";
 
         // Append the row created to the table body, which will refresh the page
-        starTableBodyElement.append(rowHTML);
+        movieTableBodyElement.append(rowHTML);
     }
 }
+
+
 
 function getParameterByName(name) {
     const url = window.location.href;
@@ -64,30 +71,81 @@ let director = getParameterByName("director");
 let star = getParameterByName("star");
 let genre = getParameterByName("genre");
 let startsWith = getParameterByName("startsWith");
+let page = parseInt(getParameterByName("page")) || 1;
+let limit = parseInt(getParameterByName("limit")) || 10;
+let sortBy = getParameterByName("sortBy");
 
-let params = [];
+function loadMovies() {
+    // Re-read dropdown value for pageLimit
+    limit = parseInt($("#pageLimit").val());
 
-if (title) params.push("title=" + encodeURIComponent(title));
-if (year) params.push("year=" + encodeURIComponent(year));
-if (director) params.push("director=" + encodeURIComponent(director));
-if (star) params.push("star=" + encodeURIComponent(star));
-if (genre) params.push("genre=" + encodeURIComponent(genre));
-if (startsWith) params.push("startsWith=" + encodeURIComponent(startsWith));
+    // Re-read dropdown value for pageLimit
+    sortBy = $("#sortMenu").val();
 
-let queryString = params.join("&");
+    let params = [];
 
-let url = "api/movies";
-if (queryString.length > 0) {
-    url += "?" + queryString;
+    if (title) params.push("title=" + encodeURIComponent(title));
+    if (year) params.push("year=" + encodeURIComponent(year));
+    if (director) params.push("director=" + encodeURIComponent(director));
+    if (star) params.push("star=" + encodeURIComponent(star));
+    if (genre) params.push("genre=" + encodeURIComponent(genre));
+    if (startsWith) params.push("startsWith=" + encodeURIComponent(startsWith));
+
+    if (sortBy) params.push("sortBy=" + encodeURIComponent(sortBy));
+
+    params.push("page=" + encodeURIComponent(page));
+    params.push("limit=" + encodeURIComponent(limit));
+
+
+    let queryString = params.join("&");
+
+    let url = "api/movies";
+    if (queryString.length > 0) {
+        url += "?" + queryString;
+    }
+    window.history.replaceState({}, "", "movie-list.html?" + queryString);
+
+    // Clear previous table
+    $("#movies-table-body").empty();
+    /**
+     * Once this .js is loaded, following scripts will be executed by the browser
+     */
+// Makes the HTTP GET request and registers on success callback function handleStarResult
+    jQuery.ajax({
+        dataType: "json", // Setting return data type
+        method: "GET", // Setting request method
+        url: url, // Setting request url, which is mapped by MovieListServlet in MovieListServlet.java
+        success: (resultData) => handleMoviesResult(resultData) // Setting callback function to handle data returned successfully by the StarsServlet
+    });
+
+    // Update page indicator
+    $("#pageIndicator").text("Page " + page);
+
+
 }
 
-/**
- * Once this .js is loaded, following scripts will be executed by the browser
- */
-// Makes the HTTP GET request and registers on success callback function handleStarResult
-jQuery.ajax({
-    dataType: "json", // Setting return data type
-    method: "GET", // Setting request method
-    url: url, // Setting request url, which is mapped by StarsServlet in Stars.java
-    success: (resultData) => handleMoviesResult(resultData) // Setting callback function to handle data returned successfully by the StarsServlet
+$("#prevBtn").click(function () {
+    if (page > 1) page--;
+    loadMovies();
+});
+
+$("#nextBtn").click(function () {
+    page++;
+    loadMovies();
+});
+
+
+
+$("#pageLimit").change(function () {
+    page = 1;
+    loadMovies();
+});
+
+$("#sortMenu").change(function () {
+    page = 1;
+    loadMovies();
+});
+
+$(document).ready(function () {
+    loadMovies();
 });

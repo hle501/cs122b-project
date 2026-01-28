@@ -30,13 +30,16 @@ function submitSearchForm(form) {
 function browseTitle(container) {
     console.log("browse title");
     const letters = ["*"];
+    for (let k = 48; k <= 57; k++) {
+        letters.push(String.fromCharCode(k));
+    }
     for (let i = 65; i <= 90; i++) {
         letters.push(String.fromCharCode(i));
     }
 
     let rowHTML = "";
     for (let j = 0; j < letters.length; j++) {
-        rowHTML += '<a href="movie-list.html?startsWith=' + letters[j] + '">' +
+        rowHTML += '<a href="movie-list.html?startsWith=' + letters[j] + '" style="margin-right: 5px;">' +
             letters[j] + '</a>';
     }
     container.append(rowHTML);
@@ -49,10 +52,13 @@ function browseGenre(container) {
         dataType: "json",
         success: function(genres) {
             genres.forEach(function(genre) {
-                let link = $("<a>")
-                    .attr("href", "movie-list.html?genre=" + encodeURIComponent(genre.name))
-                    .text(genre.name);
-                    //.css({"margin-right": "5px"});
+                let link = $("<div>")
+                    .append(
+                        $("<a>")
+                        .attr("href", "movie-list.html?genre=" + encodeURIComponent(genre.name))
+                        .text(genre.name)
+                        //.css({"margin-right": "5px"});
+                    );
                 container.append(link);
             });
         },

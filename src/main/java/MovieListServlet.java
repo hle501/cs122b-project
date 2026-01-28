@@ -46,9 +46,8 @@ public class MovieListServlet extends HttpServlet {
         // Get a connection from dataSource and let resource manager close the connection after usage.
         try (Connection conn = dataSource.getConnection()) {
 
-            // Declare our statement
-            Statement statement = conn.createStatement();
 
+            // Setting Search Components
             String qTitle = request.getParameter("title");
             String qYear = request.getParameter("year");
             String qDirector = request.getParameter("director");
@@ -81,16 +80,35 @@ public class MovieListServlet extends HttpServlet {
 
                 }
             }
-            String dynQuery = "";
-            String orderLimit = "";
 
+            String dynQuery = "";
             if (!conditions.isEmpty()) {
                 dynQuery = " WHERE " + String.join(" AND ", conditions);
-            } else {
-                orderLimit = " ORDER BY m.avgRating DESC LIMIT 20";
             }
 
-            String query = "SELECT m.id, m.title, m.year, m.director, " +
+            // Setting order by title and rating
+            String sortByCheck = request.getParameter("sortBy");
+            String sortBy = "";
+            if (sortByCheck != null && !sortByCheck.isEmpty()) {
+                sortBy = " ORDER BY " + sortByCheck;
+            }
+
+            // Setting limit and offset
+            int qPage = 1;
+            int qLimit = 10;
+            String pageParam = request.getParameter("page");
+            String limitParam = request.getParameter("limit");
+            if (pageParam != null) {
+                qPage = Integer.parseInt(pageParam);
+            }
+            if (limitParam != null) {
+                qLimit = Math.min(Integer.parseInt(limitParam), 100);
+            }
+
+
+            String limitOffset = " LIMIT " + qLimit + " OFFSET " + ((qPage - 1) * qLimit);
+
+            String query = "SELECT m.id, m.title AS title, m.year, m.director, " +
                     "m.avgRating AS rating, " +
                     "g.genres, s.stars " +
                     "FROM " +
@@ -105,19 +123,38 @@ public class MovieListServlet extends HttpServlet {
                     ") AS m " +
                     "LEFT JOIN " +
                     "(" +
-                        "SELECT gim.movieId, GROUP_CONCAT(DISTINCT g.name) AS genres " +
+                        "SELECT gim.movieId, GROUP_CONCAT(DISTINCT g.name ORDER BY g.name ASC) AS genres " +
                         "FROM genres_in_movies AS gim " +
                         "LEFT JOIN genres AS g ON g.id = gim.genreId " +
                         "GROUP BY gim.movieId" +
                     ") AS g ON m.id = g.movieId " +
                     "LEFT JOIN " +
                     "(" +
-                        "SELECT sim.movieId, GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) SEPARATOR ', ') AS stars " +
-                        "FROM stars_in_movies AS sim " +
-                        "LEFT JOIN stars AS s ON s.id = sim.starId " +
-                        "GROUP BY sim.movieId" +
-                    ") AS s ON m.id = s.movieId " + dynQuery + orderLimit;
+                        "SELECT ms.movieId, GROUP_CONCAT(DISTINCT CONCAT(ms.starId, '__ ', ms.name) " +
+                                                            "ORDER BY count_movies.movie_ct DESC, ms.name ASC SEPARATOR ', ') AS stars " +
+                        //"FROM stars_in_movies AS sim " +
+                        //"LEFT JOIN stars AS s ON s.id = sim.starId " +
+                        "FROM " +
+                        "(" +
+                            "SELECT sim.movieId, sim.starId, s.name " +
+                            "FROM stars_in_movies AS sim " +
+                            "LEFT JOIN stars AS s ON s.id = sim.starId" +
 
+                        ") AS ms " +
+                        "LEFT JOIN " +
+                        "(" +
+                            "SELECT sim.starId, COUNT(sim.movieId) AS movie_ct " +
+                            "FROM stars_in_movies AS sim " +
+                            "GROUP BY sim.starId" +
+                        ") AS count_movies ON ms.starId = count_movies.starId " +
+
+                        "GROUP BY ms.movieId" +
+                    ") AS s ON m.id = s.movieId " + dynQuery +
+                    //" ORDER BY rating DESC "
+                    sortBy + limitOffset;
+
+            // Declare our statement
+            Statement statement = conn.createStatement();
 
             // Perform the query
             ResultSet rs = statement.executeQuery(query);
