@@ -10,6 +10,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -17,6 +19,8 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
 
 @WebServlet(name = "MovieListServlet", urlPatterns = "/api/movies")
 public class MovieListServlet extends HttpServlet {
@@ -38,6 +42,33 @@ public class MovieListServlet extends HttpServlet {
      */
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
 
+        HttpSession session = request.getSession();
+
+        Map<String, String[]> paramMap = new HashMap<>();
+
+        if ("true".equals(request.getParameter("fromSession"))) {
+            Map<String, String[]> saved =
+                    (Map<String, String[]>) session.getAttribute("movieListParams");
+            if (saved != null) {
+                paramMap.putAll(saved);
+                //paramMap.remove("page");
+            }
+        } else {
+            for (Map.Entry<String, String[]> entry : request.getParameterMap().entrySet()) {
+                paramMap.put(entry.getKey(), entry.getValue());
+            }
+            session.setAttribute("movieListParams", paramMap);
+        }
+        /**
+        Map<String, String[]> paramMap;
+        if ("true".equals(request.getParameter("fromSession"))) {
+            paramMap = (Map<String, String[]>) session.getAttribute("movieListParams");
+        } else {
+            paramMap = request.getParameterMap();
+            session.setAttribute("movieListParams", paramMap);
+        }
+        */
+
         response.setContentType("application/json"); // Response mime type
 
         // Output stream to STDOUT
@@ -48,12 +79,21 @@ public class MovieListServlet extends HttpServlet {
 
 
             // Setting Search Components
+            /**
             String qTitle = request.getParameter("title");
             String qYear = request.getParameter("year");
             String qDirector = request.getParameter("director");
             String qStar = request.getParameter("star");
             String qGenre = request.getParameter("genre");
             String startsWith = request.getParameter("startsWith");
+            */
+
+            String qTitle = paramMap.containsKey("title") ? paramMap.get("title")[0] : null;
+            String qYear = paramMap.containsKey("year") ? paramMap.get("year")[0] : null;
+            String qDirector = paramMap.containsKey("director") ? paramMap.get("director")[0] : null;
+            String qStar = paramMap.containsKey("star") ? paramMap.get("star")[0] : null;
+            String qGenre = paramMap.containsKey("genre") ? paramMap.get("genre")[0] : null;
+            String startsWith = paramMap.containsKey("startsWith") ? paramMap.get("startsWith")[0] : null;
 
             ArrayList<String> conditions = new ArrayList<>();
 
@@ -87,7 +127,8 @@ public class MovieListServlet extends HttpServlet {
             }
 
             // Setting order by title and rating
-            String sortByCheck = request.getParameter("sortBy");
+            // String sortByCheck = request.getParameter("sortBy");
+            String sortByCheck = paramMap.containsKey("sortBy") ? paramMap.get("sortBy")[0] : null;
             String sortBy = "";
             if (sortByCheck != null && !sortByCheck.isEmpty()) {
                 sortBy = " ORDER BY " + sortByCheck;
@@ -96,8 +137,11 @@ public class MovieListServlet extends HttpServlet {
             // Setting limit and offset
             int qPage = 1;
             int qLimit = 10;
-            String pageParam = request.getParameter("page");
-            String limitParam = request.getParameter("limit");
+            //String pageParam = request.getParameter("page");
+            //String limitParam = request.getParameter("limit");
+            String pageParam = paramMap.containsKey("page") ? paramMap.get("page")[0] : null;
+            String limitParam = paramMap.containsKey("limit") ? paramMap.get("limit")[0] : null;
+
             if (pageParam != null) {
                 qPage = Integer.parseInt(pageParam);
             }
@@ -227,8 +271,26 @@ public class MovieListServlet extends HttpServlet {
             request.getServletContext().log("getting " + jsonArray.size() + " results");
 
             // Write JSON string to output
-            out.write(jsonArray.toString());
+            //out.write(jsonArray.toString());
             // Set response status to 200 (OK)
+            //response.setStatus(200);
+
+            JsonObject responseJson = new JsonObject();
+            responseJson.addProperty("sortBy", sortByCheck);
+            responseJson.addProperty("page", qPage);
+            responseJson.addProperty("limit", qLimit);
+            responseJson.add("movies", jsonArray);
+
+            JsonObject filterArray = new JsonObject();
+            filterArray.addProperty("title", qTitle);
+            filterArray.addProperty("year", qYear);
+            filterArray.addProperty("director", qDirector);
+            filterArray.addProperty("star", qStar);
+            filterArray.addProperty("genre", qGenre);
+            filterArray.addProperty("startsWith", startsWith);
+            responseJson.add("filters", filterArray);
+
+            out.write(responseJson.toString());
             response.setStatus(200);
 
         } catch (Exception e) {

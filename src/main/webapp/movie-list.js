@@ -83,15 +83,24 @@ let startsWith = getParameterByName("startsWith");
 let page = parseInt(getParameterByName("page")) || 1;
 let limit = parseInt(getParameterByName("limit")) || 10;
 let sortBy = getParameterByName("sortBy");
+// Checks if fromSession is true
+let fromSession = getParameterByName("fromSession") === "true";
 
 function loadMovies() {
-    // Re-read dropdown value for pageLimit
-    limit = parseInt($("#pageLimit").val());
-
-    // Re-read dropdown value for pageLimit
-    sortBy = $("#sortMenu").val();
-
+    let url = "api/movies";
     let params = [];
+
+    if (fromSession) {
+        //url += "?fromSession=true";
+        params.push("fromSession=true");
+    }
+    else {
+        // Re-read dropdown value for pageLimit
+        limit = parseInt($("#pageLimit").val());
+        // Re-read dropdown value for pageLimit
+        sortBy = $("#sortMenu").val();
+    }
+
 
     if (title) params.push("title=" + encodeURIComponent(title));
     if (year) params.push("year=" + encodeURIComponent(year));
@@ -108,11 +117,16 @@ function loadMovies() {
 
     let queryString = params.join("&");
 
-    let url = "api/movies";
+
     if (queryString.length > 0) {
         url += "?" + queryString;
     }
     window.history.replaceState({}, "", "movie-list.html?" + queryString);
+
+
+
+    //}
+    fromSession = false;
 
     // Clear previous table
     $("#movies-table-body").empty();
@@ -124,22 +138,44 @@ function loadMovies() {
         dataType: "json", // Setting return data type
         method: "GET", // Setting request method
         url: url, // Setting request url, which is mapped by MovieListServlet in MovieListServlet.java
-        success: (resultData) => handleMoviesResult(resultData) // Setting callback function to handle data returned successfully by the StarsServlet
+        // resultData ==> jsonArray from servlet
+        success: (resultData) => {
+            sortBy = resultData["sortBy"];
+            page = resultData["page"];
+            limit = resultData["limit"];
+
+            $("#sortMenu").val(sortBy);
+            $("#pageLimit").val(limit);
+            $("#pageIndicator").text("Page " + page);
+
+            let filter = resultData["filters"];
+            if (filter) {
+                title = filter["title"];
+                year = filter["year"];
+                director = filter["director"];
+                star = filter["star"];
+                genre = filter["genre"];
+                startsWith = filter["startsWith"];
+            }
+
+            handleMoviesResult(resultData["movies"]); // Setting callback function to handle data returned successfully by the StarsServlet
+
+        }
     });
 
     // Update page indicator
-    $("#pageIndicator").text("Page " + page);
-
-
+    //$("#pageIndicator").text("Page " + page);
 }
 
 $("#prevBtn").click(function () {
     if (page > 1) page--;
+    //fromSession = false;
     loadMovies();
 });
 
 $("#nextBtn").click(function () {
     page++;
+    //fromSession = false;
     loadMovies();
 });
 
