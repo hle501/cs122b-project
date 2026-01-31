@@ -100,7 +100,7 @@ $(document).on("click", ".add-btn", function() {
         },
         success: function() {
             alert(`"${movieTitle}" has been added to your shopping cart!`);
-            loadCart(); // refresh cart if you have a cart icon
+            //loadCart(); // refresh cart if you have a cart icon
         },
         error: function(xhr) {
             alert(xhr.responseText || "Failed to add to cart");

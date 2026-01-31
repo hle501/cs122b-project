@@ -68,8 +68,50 @@ function handleSingleMovieResult(resultData) {
     let cartBtn = jQuery("#cart-button");
     cartBtn.append('<button onclick="window.location.href=\'shopping-cart.html\'">Checkout Shopping Cart</button>');
 
+    let price = (Math.abs(resultData[0]["movieId"].hashCode()) % 10) + 10;
+    let addToCartBtn = jQuery("#add-button");
+    addToCartBtn.append('<button class="btn btn-sm btn-success add-btn" ' +
+        'data-id="' + resultData[0]["movieId"] +
+        '" data-title="' + resultData[0]["title"] +
+        '" data-price="' + price + '">Add To Cart</button>');
 }
 
+
+// Hash function for movieId
+String.prototype.hashCode = function() {
+    let hash = 0;
+    for (let i = 0; i < this.length; i++) {
+        hash = (hash << 5) - hash + this.charCodeAt(i);
+        hash |= 0;
+    }
+    return hash;
+};
+
+const contextPath = window.location.pathname.split('/')[1];
+
+// Click handler for Add to Cart button
+$(document).on("click", ".add-btn", function() {
+    let movieId = $(this).data("id");
+    let movieTitle = $(this).data("title");
+
+    $.ajax({
+        method: "POST",
+        url: "/" + contextPath + "/api/cart",
+        //url: window.location.origin + "/moviedb/api/cart",
+        data: {
+            movieId: movieId,
+            title: movieTitle,
+            action: "add"
+        },
+        success: function() {
+            alert(`"${movieTitle}" has been added to your shopping cart!`);
+            //loadCart(); // refresh cart if you have a cart icon
+        },
+        error: function(xhr) {
+            alert(xhr.responseText || "Failed to add to cart");
+        }
+    });
+});
 
 /**
  * Once this .js is loaded, following scripts will be executed by the browser

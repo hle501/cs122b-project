@@ -89,8 +89,15 @@ public class PaymentServlet extends HttpServlet {
 
             if (!rs.next()) {
                 conn.rollback();
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
-                        "Invalid credit card information");
+                //response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                //        "Invalid credit card information");
+                JsonObject json = new JsonObject();
+                json.addProperty("status", "fail");
+                json.addProperty("message", "Invalid credit card information");
+
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.getWriter().write(json.toString());
 
                 return;
             }
