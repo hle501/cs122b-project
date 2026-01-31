@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+        integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+  <title>Payment Info</title>
+</head>
+<body style="background-color: #c6cdcf; color: white;
+font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+
+<div class="container mt-3">
+  <h1>Enter Payment Information</h1>
+  <form id="payment-form">
+    <input type="text" name="firstName" class="form-control mb-2"
+           placeholder="First Name" required><br>
+    <input type="text" name="lastName" class="form-control mb-2"
+           placeholder="Last Name" required><br>
+    <input type="text" name="creditNumber" class="form-control mb-2"
+           placeholder="Credit Card Number" required><br>
+    <input type="date" name="expiration" class="form-control mb-2"
+           placeholder="Expiration Date" required><br>
+    <p id="totalPrice"></p>
+    <button type="submit" id="placeOrder" class="btn btn-primary">Place Order</button>
+    <p id="paymentError" class="text-danger"></p>
+  </form>
+
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+<script src="payment.js"></script>
+
+</body>
+</html>

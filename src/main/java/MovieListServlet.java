@@ -101,22 +101,29 @@ public class MovieListServlet extends HttpServlet {
                 conditions.add("m.title LIKE '%" + qTitle.trim() + "%'");
             }
             if (qYear != null && !qYear.isEmpty()) {
-                conditions.add("m.year = " + qYear.trim());
+                //conditions.add("m.year = " + qYear.trim());
+                try {
+                    int yearInt = Integer.parseInt(qYear.trim());
+                    conditions.add("m.year = " + yearInt);
+                } catch (NumberFormatException e) {
+                    request.getServletContext().log("Invalid year parameter: " + qYear);
+                    // skip the year filter
+                }
             }
             if (qDirector != null && !qDirector.isEmpty()) {
-                conditions.add("m.director LIKE '%" + qDirector.trim() + "%'");
+                conditions.add("m.director LIKE '%" + qDirector.trim() + "%'"); //
             }
             if (qStar != null && !qStar.isEmpty()) {
-                conditions.add("s.stars LIKE '%" + qStar.trim() + "%'");
+                conditions.add("s.stars LIKE '%" + qStar.trim() + "%'"); //  s.stars
             }
             if (qGenre != null && !qGenre.isEmpty()) {
-                conditions.add("g.genres LIKE '%" + qGenre.trim() + "%'");
+                conditions.add("g.genres LIKE '%" + qGenre.trim() + "%'"); //  g.genres
             }
             if (startsWith != null && !startsWith.isEmpty()) {
                 if (startsWith.equals("*")) {
                     conditions.add("m.title REGEXP '^[^A-Za-z0-9]'");
                 } else {
-                    conditions.add("m.title LIKE '" + startsWith.trim() + "%'");
+                    conditions.add("m.title LIKE '" + startsWith.trim() + "%'"); //
 
                 }
             }
@@ -151,6 +158,7 @@ public class MovieListServlet extends HttpServlet {
 
 
             String limitOffset = " LIMIT " + qLimit + " OFFSET " + ((qPage - 1) * qLimit);
+
 
             String query = "SELECT m.id, m.title AS title, m.year, m.director, " +
                     "m.rating AS rating, " +
@@ -190,7 +198,8 @@ public class MovieListServlet extends HttpServlet {
                     dynQuery + limitOffset;
 
 
-            /**String query = "SELECT m.id, m.title AS title, m.year, m.director, " +
+/**
+            String query = "SELECT m.id, m.title AS title, m.year, m.director, " +
                     "IFNULL(AVG(r.rating), 0) AS rating, " +
                     "GROUP_CONCAT(DISTINCT g.name ORDER BY g.name ASC) AS genres, " +
                     "GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) " +
@@ -210,7 +219,8 @@ public class MovieListServlet extends HttpServlet {
 
                     "LEFT JOIN ratings r ON m.id = r.movieId " +
                     dynQuery + //WHERE
-                    "GROUP BY m.id, m.title, m.year, m.director" + sortBy + limitOffset;*/
+                    "GROUP BY m.id, m.title, m.year, m.director" + sortBy + limitOffset;
+*/
 
             // Declare our statement
             Statement statement = conn.createStatement();
@@ -227,8 +237,15 @@ public class MovieListServlet extends HttpServlet {
                 int year = rs.getInt("year");
                 String director = rs.getString("director");
                 float rating = rs.getFloat("rating");
-                String genres[] = rs.getString("genres").split(",");
-                String stars[] = rs.getString("stars").split(",");
+
+                String genresStr = rs.getString("genres");
+                String[] genres = (genresStr != null) ? genresStr.split(",") : new String[0];
+
+                String starsStr = rs.getString("stars");
+                String[] stars = (starsStr != null) ? starsStr.split(",") : new String[0];
+                //String genres[] = rs.getString("genres").split(",");
+                //String stars[] = rs.getString("stars").split(",");
+
                 //String starIds[] = rs.getString("star_ids").split(",");
                 //String starNames[] = rs.getString("star_names").split(",");
 

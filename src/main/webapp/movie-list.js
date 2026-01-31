@@ -103,7 +103,10 @@ function loadMovies() {
 
 
     if (title) params.push("title=" + encodeURIComponent(title));
-    if (year) params.push("year=" + encodeURIComponent(year));
+    //if (year) params.push("year=" + encodeURIComponent(year));
+    if (year !== null && year !== "") {
+        params.push("year=" + encodeURIComponent(year));
+    }
     if (director) params.push("director=" + encodeURIComponent(director));
     if (star) params.push("star=" + encodeURIComponent(star));
     if (genre) params.push("genre=" + encodeURIComponent(genre));

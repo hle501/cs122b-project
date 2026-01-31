@@ -47,6 +47,9 @@ public class LoginServlet extends HttpServlet {
                 String dbPassword = rs.getString("password");
                 if (password.equals(dbPassword)){
                     // Login success:
+                    //int customerId = rs.getInt("id");
+                    //request.getSession().setAttribute("customerId", customerId);
+
                     // set this user into the session
                     request.getSession().setAttribute("user", new User(username));
 

@@ -10,6 +10,7 @@ import java.util.ArrayList;
 /**
  * Servlet Filter implementation class LoginFilter
  */
+
 @WebFilter(filterName = "LoginFilter", urlPatterns = "/*")
 public class LoginFilter implements Filter {
     private final ArrayList<String> allowedURIs = new ArrayList<>();
@@ -22,10 +23,27 @@ public class LoginFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-        System.out.println("LoginFilter: " + httpRequest.getRequestURI());
+        String uri = httpRequest.getRequestURI(); //.toLowerCase();
+        System.out.println("LoginFilter: " + uri);
+
+        /**
+        // Allow static resources
+        if (uri.contains("/css/") || uri.contains("/js/") || uri.contains("/images/")
+                || uri.contains("/bootstrap/") || uri.contains("/jquery/")) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        // Allow login page and login API
+        if (uri.endsWith("login.html") || uri.endsWith("login.js") || uri.endsWith("/api/login")) {
+            chain.doFilter(request, response);
+            return;
+        }
+        */
+
 
         // Check if this URL is allowed to access without logging in
-        if (this.isUrlAllowedWithoutLogin(httpRequest.getRequestURI())) {
+        if (this.isUrlAllowedWithoutLogin(uri)) {
             // Keep default action: pass along the filter chain
             chain.doFilter(request, response);
             return;
@@ -33,19 +51,41 @@ public class LoginFilter implements Filter {
 
         // Redirect to login page if the "user" attribute doesn't exist in session
         if (httpRequest.getSession().getAttribute("user") == null) {
-            httpResponse.sendRedirect("login.html");
+
+        //if (httpRequest.getSession(false) == null ||
+        //        httpRequest.getSession(false).getAttribute("user") == null) {
+
+            httpResponse.sendRedirect(httpRequest.getContextPath() + "/login.html");
+            //return;
         } else {
             chain.doFilter(request, response);
         }
     }
 
-    private boolean isUrlAllowedWithoutLogin(String requestURI) {
+    private boolean isUrlAllowedWithoutLogin(String uri) {
         /*
          Setup your own rules here to allow accessing some resources without logging in
          Always allow your own login related requests(html, js, servlet, etc..)
          You might also want to allow some CSS files, etc..
          */
-        return allowedURIs.stream().anyMatch(requestURI.toLowerCase()::endsWith);
+        /**
+        return uri.endsWith("login.html")
+                || uri.endsWith("login.js")
+                || uri.endsWith("/api/login")
+
+                // public browsing
+                || uri.contains("movie-list.html")
+                || uri.contains("single-movie.html")
+                || uri.contains("single-star.html")
+                || uri.contains("/api/genres")
+                || uri.contains("/api/movies")
+                || uri.contains("/api/stars")
+
+                || uri.contains("css")
+                || uri.contains("js")
+                || uri.contains("bootstrap")
+                || uri.contains("jquery");*/
+        return allowedURIs.stream().anyMatch(uri.toLowerCase()::endsWith);
     }
 
     public void init(FilterConfig fConfig) {
@@ -59,3 +99,5 @@ public class LoginFilter implements Filter {
     }
 
 }
+
+
