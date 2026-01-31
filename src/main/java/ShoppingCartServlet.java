@@ -87,6 +87,7 @@ public class ShoppingCartServlet extends HttpServlet {
         Map<String, CartItem> cart =  (Map<String, CartItem>) session.getAttribute("cart");
         if (cart == null) {
             cart = new HashMap<>();
+            session.setAttribute("cart", cart);
         }
 
         String movieId = request.getParameter("movieId");

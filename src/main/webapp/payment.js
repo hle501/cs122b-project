@@ -20,7 +20,7 @@ $(document).ready(function () {
             error: function (xhr) {
                 // Payment failed
                 let errorMsg = xhr.responseText || "Payment failed";
-                $("#payment-error").text(errorMsg);
+                $("#paymentError").text(errorMsg);
             }
         });
     });

@@ -44,7 +44,18 @@ public class PaymentServlet extends HttpServlet {
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
 
-        HttpSession session = request.getSession();
+        //HttpSession session = request.getSession();
+        HttpSession session = request.getSession(false); // do not create new
+        if (session == null || session.getAttribute("customerId") == null) {
+            JsonObject json = new JsonObject();
+            json.addProperty("status", "fail");
+            json.addProperty("message", "You must log in first");
+            response.setContentType("application/json");
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().write(json.toString());
+            //response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "You must log in first");
+            return;
+        }
 
         Map<String, ShoppingCartServlet.CartItem> cart =  (Map<String, ShoppingCartServlet.CartItem>) session.getAttribute("cart");
         if (cart == null || cart.isEmpty()) {
@@ -84,7 +95,7 @@ public class PaymentServlet extends HttpServlet {
                 return;
             }
 
-            String salesQuery = "INSERT INTO sales (customerId, movieId, saleDate)" +
+            String salesQuery = "INSERT INTO sales (customerId, movieId, salesDate)" +
                     "VALUES (?, ?, CURDATE())";
 
             int customerId = (int) session.getAttribute("customerId");

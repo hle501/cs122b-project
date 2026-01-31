@@ -12,11 +12,11 @@ function handleMoviesResult(resultData) {
 
     console.log("handleMoviesResult: populating movies table from resultData");
 
-    // Populate the star table
-    // Find the empty table body by id "star_table_body"
-    let movieTableBodyElement = jQuery("#movies-table-body");
 
-    // Iterate through resultData, no more than 10 entries
+    let movieTableBodyElement = jQuery("#movies-table-body");
+    movieTableBodyElement.empty();
+
+    // Iterate through resultData
     for (let i = 0; i < resultData.length; i++) {
 
         // Concatenate the html tags with resultData jsonObject
@@ -54,6 +54,13 @@ function handleMoviesResult(resultData) {
         rowHTML += "</th>";
 
         rowHTML += "<th>" + resultData[i]["rating"] + "/10</th>";
+
+        let price = (Math.abs(resultData[i]["movieId"].hashCode()) % 10) + 10;
+        rowHTML += '<th><button class="btn btn-sm btn-success add-btn" ' +
+                    'data-id="' + resultData[i]["movieId"] +
+                    '" data-title="' + resultData[i]["title"] +
+                    '" data-price="' + price + '">Add</button></th>';
+
         rowHTML += "</tr>";
 
         // Append the row created to the table body, which will refresh the page
@@ -65,6 +72,41 @@ function handleMoviesResult(resultData) {
 }
 
 
+// Hash function for movieId
+String.prototype.hashCode = function() {
+    let hash = 0;
+    for (let i = 0; i < this.length; i++) {
+        hash = (hash << 5) - hash + this.charCodeAt(i);
+        hash |= 0;
+    }
+    return hash;
+};
+
+const contextPath = window.location.pathname.split('/')[1];
+
+// Click handler for Add to Cart button
+$(document).on("click", ".add-btn", function() {
+    let movieId = $(this).data("id");
+    let movieTitle = $(this).data("title");
+
+    $.ajax({
+        method: "POST",
+        url: "/" + contextPath + "/api/cart",
+        //url: window.location.origin + "/moviedb/api/cart",
+        data: {
+            movieId: movieId,
+            title: movieTitle,
+            action: "add"
+        },
+        success: function() {
+            alert(`"${movieTitle}" has been added to your shopping cart!`);
+            loadCart(); // refresh cart if you have a cart icon
+        },
+        error: function(xhr) {
+            alert(xhr.responseText || "Failed to add to cart");
+        }
+    });
+});
 
 function getParameterByName(name) {
     const url = window.location.href;
