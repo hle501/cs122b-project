@@ -59,6 +59,9 @@ function handleMoviesResult(resultData) {
         // Append the row created to the table body, which will refresh the page
         movieTableBodyElement.append(rowHTML);
     }
+
+    let cartBtn = jQuery("#cart-button");
+    cartBtn.append('<button onclick="window.location.href=\'shopping-cart.html\'">Checkout Shopping Cart</button>');
 }
 
 

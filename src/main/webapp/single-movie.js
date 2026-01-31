@@ -63,8 +63,10 @@ function handleSingleMovieResult(resultData) {
     // Populate the star table
     // Find the empty table body by id "star_table_body"
     let backToList = jQuery("#back_to_list");
-
     backToList.append('<a href="movie-list.html?fromSession=true"> Back to Previous Movie List</a>');
+
+    let cartBtn = jQuery("#cart-button");
+    cartBtn.append('<button onclick="window.location.href=\'shopping-cart.html\'">Checkout Shopping Cart</button>');
 
 }
 
