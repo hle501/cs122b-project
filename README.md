@@ -14,7 +14,7 @@ The structure for startsWith:
 
 I added these query strings to the WHERE clause of the main query string to be executed into the result set.
 
-Demo Project 2 video URL: 
+Demo Project 2 video URL: https://drive.google.com/file/d/1TG85ME2Yi92SI7i5uqKbPp2xXo2PR_xi/view?usp=sharing
 
 Project 1
 
