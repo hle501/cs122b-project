@@ -1,6 +1,4 @@
 $(document).ready(function () {
-    let cartBtn = jQuery("#cart-button");
-    cartBtn.append('<button onclick="window.location.href=\'shopping-cart.html\'">Checkout Shopping Cart</button>');
     // Initialize form and containers
     let paymentForm = $("#payment-form");
 

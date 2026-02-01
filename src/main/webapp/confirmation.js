@@ -49,8 +49,8 @@ function handleConfirmation(resultData) {
         // Append the row created to the table body, which will refresh the page
         confirmationBodyElement.append(rowHTML);
 
-        let cartBtn = jQuery("#cart-button");
-        cartBtn.append('<button onclick="window.location.href=\'shopping-cart.html\'">Checkout Shopping Cart</button>');
+        //let cartBtn = jQuery("#cart-button");
+        //cartBtn.append('<button onclick="window.location.href=\'shopping-cart.html\'">Checkout Shopping Cart</button>');
     }
 
     let totalPrice = jQuery("#totalPrice");

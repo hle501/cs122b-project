@@ -84,7 +84,7 @@ $("#proceedToPay").click(function () {
 });
 
 $(document).ready(function () {
-    let cartBtn = jQuery("#cart-button");
-    cartBtn.append('<button onclick="window.location.href=\'shopping-cart.html\'">Checkout Shopping Cart</button>');
+    //let cartBtn = jQuery("#cart-button");
+    //cartBtn.append('<button onclick="window.location.href=\'shopping-cart.html\'">Checkout Shopping Cart</button>');
     loadCart();
 });

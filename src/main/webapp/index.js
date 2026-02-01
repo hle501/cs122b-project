@@ -3,8 +3,6 @@ $(document).ready(function () {
     let search_form = $("#search_form");
     let browse_by_title = $("#title_browse");
     let browse_by_genre = $("#genre_list");
-    let cartBtn = jQuery("#cart-button");
-    cartBtn.append('<button onclick="window.location.href=\'shopping-cart.html\'">Checkout Shopping Cart</button>');
 
     // Initialize
     submitSearchForm(search_form);
