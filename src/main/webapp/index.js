@@ -37,11 +37,12 @@ function browseTitle(container) {
         letters.push(String.fromCharCode(i));
     }
 
-    let rowHTML = "";
+    let rowHTML = "<h6>";
     for (let j = 0; j < letters.length; j++) {
         rowHTML += '<a href="movie-list.html?startsWith=' + letters[j] + '" style="margin-right: 5px;">' +
             letters[j] + '</a>';
     }
+    rowHTML += '</h6>';
     container.append(rowHTML);
 }
 
@@ -52,7 +53,7 @@ function browseGenre(container) {
         dataType: "json",
         success: function(genres) {
             genres.forEach(function(genre) {
-                let link = $("<div>")
+                let link = $("<h6>") //<div>
                     .append(
                         $("<a>")
                         .attr("href", "movie-list.html?genre=" + encodeURIComponent(genre.name))

@@ -4,30 +4,64 @@
 <meta http-equiv="Expires" content="0" />
 <html lang="en">
 <head>
-    <title>Main Page</title>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+          integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+    <title>Main Movie Page</title>
 </head>
 
-<body style="background-color:#FDF5E6;">
+<!--<body style="background-color:#FDF5E6;">-->
+<body style="background-color: #c6cdcf; color: white;
+font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
 
-<p id="cart-button" class="mt-3 text-right">
-    <button onclick="window.location.href='shopping-cart.html'">Checkout Shopping Cart</button>
-</p>
-<h1 style="align-content: center">Main Page</h1>
+<div style="margin: 20px;">
+    <p id="cart-button" class="mt-3">
+        <button onclick="window.location.href='shopping-cart.html'">Checkout Shopping Cart</button>
+    </p>
+    <h1 style="align-content: center">Main Movie Page</h1>
 
-<h2>Search</h2>
-<form id="search_form">
-    Title: <input type="text" name="title"><br>
-    Year: <input type="text" name="year"><br>
-    Director: <input type="text" name="director"><br>
-    Star: <input type="text" name="star"><br>
-    <button type="submit">Search</button>
-</form>
+    <h3>Search</h3>
+    <form id="search_form">
+        <label><b>Title:</b></label>
+        <label>
+            <input type="text" name="title">
+        </label>
+        <br>
+        <label><b>Year:</b></label>
+        <label>
+            <input type="text" name="year">
+        </label>
+        <br>
+        <label><b>Director:</b></label>
+        <label>
+            <input type="text" name="director">
+        </label>
+        <br>
+        <label><b>Star:</b></label>
+        <label>
+            <input type="text" name="star">
+        </label>
+        <br>
+        <button type="submit">Search</button>
+    </form>
 
-<h2>Browse by Title</h2>
-<div id="title_browse"></div>
+    <h3>Browse by Title</h3>
+    <div id="title_browse"></div>
 
-<h2>Browse by Genre</h2>
-<div id="genre_list"></div>
+    <h3>Browse by Genre</h3>
+    <div id="genre_list"></div>
+</div>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
 <script src="index.js"></script>
+
+</body>
+</html>
