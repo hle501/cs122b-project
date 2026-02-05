@@ -37,11 +37,25 @@ function submitLoginForm(formSubmitEvent) {
      */
     formSubmitEvent.preventDefault();
 
+    // Get captcha token
+    let recaptchaResponse = grecaptcha.getResponse();
+
+    if (recaptchaResponse.length === 0) {
+        $("#login_error_message").text("Please complete the reCAPTCHA.");
+        grecaptcha.reset();
+        return;
+    }
+
+    let formData = $("#login_form").serialize();
+
+    // Append captcha manually
+    formData += "&g-recaptcha-response=" + encodeURIComponent(recaptchaResponse);
+
     $.ajax(
         "api/login", {
             method: "POST",
             // Serialize the login form to the data sent by POST request
-            data: login_form.serialize(),
+            data: formData,
             dataType: "json",
             success: handleLoginResult,
             error: function(xhr, status, error) {
