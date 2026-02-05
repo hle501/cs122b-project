@@ -97,35 +97,49 @@ public class MovieListServlet extends HttpServlet {
             String startsWith = paramMap.containsKey("startsWith") ? paramMap.get("startsWith")[0] : null;
 
             ArrayList<String> conditions = new ArrayList<>();
+            ArrayList<Object> paramValues = new ArrayList<>();
+
+
 
             if (qTitle != null && !qTitle.isEmpty()) {
-                conditions.add("m.title LIKE '%" + qTitle.trim() + "%'");
+                //conditions.add("m.title LIKE '%" + qTitle.trim() + "%'");
+                conditions.add("m.title LIKE ?");
+                paramValues.add("%" + qTitle.trim() + "%");
             }
             if (qYear != null && !qYear.isEmpty()) {
                 //conditions.add("m.year = " + qYear.trim());
                 try {
                     int yearInt = Integer.parseInt(qYear.trim());
-                    conditions.add("m.year = " + yearInt);
+                    //conditions.add("m.year = " + yearInt);
+                    conditions.add("m.year = ?");
+                    paramValues.add(yearInt);
                 } catch (NumberFormatException e) {
                     request.getServletContext().log("Invalid year parameter: " + qYear);
                     // skip the year filter
                 }
             }
             if (qDirector != null && !qDirector.isEmpty()) {
-                conditions.add("m.director LIKE '%" + qDirector.trim() + "%'"); //
+                //conditions.add("m.director LIKE '%" + qDirector.trim() + "%'"); //
+                conditions.add("m.director LIKE ?");
+                paramValues.add("%" + qDirector.trim() + "%");
             }
             if (qStar != null && !qStar.isEmpty()) {
-                conditions.add("s.stars LIKE '%" + qStar.trim() + "%'"); //  s.stars
+                //conditions.add("s.stars LIKE '%" + qStar.trim() + "%'"); //  s.stars
+                conditions.add("s.stars LIKE ?");
+                paramValues.add("%" + qStar.trim() + "%");
             }
             if (qGenre != null && !qGenre.isEmpty()) {
-                conditions.add("g.genres LIKE '%" + qGenre.trim() + "%'"); //  g.genres
+                //conditions.add("g.genres LIKE '%" + qGenre.trim() + "%'"); //  g.genres
+                conditions.add("g.genres LIKE ?");
+                paramValues.add("%" + qGenre.trim() + "%");
             }
             if (startsWith != null && !startsWith.isEmpty()) {
                 if (startsWith.equals("*")) {
                     conditions.add("m.title REGEXP '^[^A-Za-z0-9]'");
                 } else {
-                    conditions.add("m.title LIKE '" + startsWith.trim() + "%'"); //
-
+                    //conditions.add("m.title LIKE '" + startsWith.trim() + "%'"); //
+                    conditions.add("m.title LIKE ?");
+                    paramValues.add(startsWith.trim() + "%");
                 }
             }
 
@@ -140,6 +154,7 @@ public class MovieListServlet extends HttpServlet {
             String sortBy = "";
             if (sortByCheck != null && !sortByCheck.isEmpty()) {
                 sortBy = " ORDER BY " + sortByCheck;
+                //sortBy = " ORDER BY ?";
             }
 
             // Setting limit and offset
@@ -157,9 +172,10 @@ public class MovieListServlet extends HttpServlet {
                 qLimit = Math.min(Integer.parseInt(limitParam), 100);
             }
 
-
-            String limitOffset = " LIMIT " + qLimit + " OFFSET " + ((qPage - 1) * qLimit);
-
+            //String limitOffset = " LIMIT " + qLimit + " OFFSET " + ((qPage - 1) * qLimit);
+            String limitOffset = " LIMIT ? OFFSET ?";
+            paramValues.add(qLimit);
+            paramValues.add((qPage - 1) * qLimit);
 
             String query = "SELECT m.id, m.title AS title, m.year, m.director, " +
                     "m.rating AS rating, " +
@@ -226,6 +242,11 @@ public class MovieListServlet extends HttpServlet {
             // Declare our statement
             //Statement statement = conn.createStatement();
             PreparedStatement statement = conn.prepareStatement(query);
+            for (int i = 0; i < paramValues.size(); i++) {
+                Object value = paramValues.get(i);
+                if (value instanceof String ) statement.setString(i + 1, (String) value);
+                else if (value instanceof Integer) statement.setInt(i + 1, (Integer) value);
+            }
 
             // Perform the query
             ResultSet rs = statement.executeQuery();
