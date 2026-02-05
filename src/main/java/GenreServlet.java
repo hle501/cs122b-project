@@ -14,6 +14,7 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.sql.PreparedStatement;
 
 @WebServlet(name = "GenreServlet", urlPatterns = "/api/genres")
 public class GenreServlet extends HttpServlet {
@@ -44,13 +45,13 @@ public class GenreServlet extends HttpServlet {
         try (Connection conn = dataSource.getConnection()) {
 
             // Declare our statement
-            Statement statement = conn.createStatement();
+            //Statement statement = conn.createStatement();
 
             String query = "SELECT name FROM genres ORDER BY name ASC";
-
+            PreparedStatement statement = conn.prepareStatement(query);
 
             // Perform the query
-            ResultSet rs = statement.executeQuery(query);
+            ResultSet rs = statement.executeQuery();
 
             JsonArray jsonArray = new JsonArray();
 
