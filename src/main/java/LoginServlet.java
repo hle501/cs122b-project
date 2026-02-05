@@ -14,6 +14,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
+import org.jasypt.util.password.StrongPasswordEncryptor;
+
 @WebServlet(name = "LoginServlet", urlPatterns = "/api/login")
 public class LoginServlet extends HttpServlet {
     // Create a dataSource which registered in web.
@@ -77,9 +79,12 @@ public class LoginServlet extends HttpServlet {
 
             //boolean validInfo = false;
 
+            boolean success = false;
             if (rs.next()) {
                 String dbPassword = rs.getString("password");
-                if (password.equals(dbPassword)){
+
+                success = new StrongPasswordEncryptor().checkPassword(password, dbPassword);
+                if (success){
                     // Login success:
                     int customerId = rs.getInt("id");
                     request.getSession().setAttribute("customerId", customerId);
