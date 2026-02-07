@@ -19,9 +19,10 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.sql.PreparedStatement;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @WebServlet(name = "MovieListServlet", urlPatterns = "/api/movies")
 public class MovieListServlet extends HttpServlet {
@@ -89,10 +90,45 @@ public class MovieListServlet extends HttpServlet {
             String startsWith = request.getParameter("startsWith");
             */
 
+
+            /**
             String qTitle = paramMap.containsKey("title") ? paramMap.get("title")[0] : null;
             String qYear = paramMap.containsKey("year") ? paramMap.get("year")[0] : null;
             String qDirector = paramMap.containsKey("director") ? paramMap.get("director")[0] : null;
             String qStar = paramMap.containsKey("star") ? paramMap.get("star")[0] : null;
+            */
+
+            String words = paramMap.containsKey("search") ? paramMap.get("search")[0] : null;
+            System.out.println("Print words: " + words);
+
+            Set<String> stopwords = Set.of(
+                    "the","a","an","is","of","to","in","on","for","and","or","with"
+            );
+
+            String[] tokens = new String[0];
+            if (words != null && !words.trim().isEmpty()) {
+
+                words = words.replaceAll("[^a-zA-Z0-9 ]", " ");
+                tokens = words.trim().split("\\s+");
+            }
+
+            StringJoiner joiner = new StringJoiner(" "); // Join with a single space
+
+            for (String token : tokens) {
+                if (token != null && !token.trim().isEmpty()) {
+                    if (stopwords.contains(token)) {
+                        joiner.add(token + "*");
+                    }
+                    else {
+                        joiner.add("+" + token + "*");
+                    }
+
+                }
+            }
+            String qSearch = joiner.toString();
+            System.out.println("qSearch: " + qSearch);
+
+
             String qGenre = paramMap.containsKey("genre") ? paramMap.get("genre")[0] : null;
             String startsWith = paramMap.containsKey("startsWith") ? paramMap.get("startsWith")[0] : null;
 
@@ -100,7 +136,7 @@ public class MovieListServlet extends HttpServlet {
             ArrayList<Object> paramValues = new ArrayList<>();
 
 
-
+            /**
             if (qTitle != null && !qTitle.isEmpty()) {
                 //conditions.add("m.title LIKE '%" + qTitle.trim() + "%'");
                 conditions.add("m.title LIKE ?");
@@ -128,6 +164,23 @@ public class MovieListServlet extends HttpServlet {
                 conditions.add("s.stars LIKE ?");
                 paramValues.add("%" + qStar.trim() + "%");
             }
+            */
+
+            String searchQuery = "";
+            if (qSearch != null && !qSearch.isEmpty()) {
+                //conditions.add("g.genres LIKE '%" + qGenre.trim() + "%'"); //  g.genres
+                request.getServletContext().log("passed qSearch: " + qSearch);
+                System.out.println("qSearch: " + qSearch);
+                //String safeSearch = qSearch.replace("'", "\\'");
+                //conditions.add("MATCH(m.title) AGAINST (? IN BOOLEAN MODE)");
+                searchQuery = " WHERE MATCH(m.title) AGAINST (? IN BOOLEAN MODE) ";
+
+                paramValues.add(qSearch);
+                //paramValues.add(yearList);
+            }
+
+
+
             if (qGenre != null && !qGenre.isEmpty()) {
                 //conditions.add("g.genres LIKE '%" + qGenre.trim() + "%'"); //  g.genres
                 conditions.add("g.genres LIKE ?");
@@ -145,6 +198,8 @@ public class MovieListServlet extends HttpServlet {
 
             String dynQuery = "";
             if (!conditions.isEmpty()) {
+                request.getServletContext().log("passed conditions: " + conditions);
+                System.out.println("passed conditions: " + conditions);
                 dynQuery = " WHERE " + String.join(" AND ", conditions);
             }
 
@@ -153,6 +208,8 @@ public class MovieListServlet extends HttpServlet {
             String sortByCheck = paramMap.containsKey("sortBy") ? paramMap.get("sortBy")[0] : null;
             String sortBy = "";
             if (sortByCheck != null && !sortByCheck.isEmpty()) {
+                request.getServletContext().log("passed sort check");
+                System.out.println("passed sort check: " + sortByCheck);
                 sortBy = " ORDER BY " + sortByCheck;
                 //sortBy = " ORDER BY ?";
             }
@@ -186,6 +243,7 @@ public class MovieListServlet extends HttpServlet {
                         "IFNULL(AVG(r.rating), 0) AS rating " +
                         "FROM movies m " +
                         "LEFT JOIN ratings r ON m.id = r.movieId " +
+                        searchQuery +
                         "GROUP BY m.id " + sortBy +
                         //"ORDER BY avgRating DESC " +
                         //"LIMIT 20" +
@@ -215,33 +273,17 @@ public class MovieListServlet extends HttpServlet {
                     dynQuery + limitOffset;
 
 
-/**
-            String query = "SELECT m.id, m.title AS title, m.year, m.director, " +
-                    "IFNULL(AVG(r.rating), 0) AS rating, " +
-                    "GROUP_CONCAT(DISTINCT g.name ORDER BY g.name ASC) AS genres, " +
-                    "GROUP_CONCAT(DISTINCT CONCAT(s.id, '__ ', s.name) " +
-                                        "ORDER BY count_movies.movie_ct DESC, s.name ASC SEPARATOR ', ') AS stars " +
-                    "FROM movies m " +
-                    "LEFT JOIN genres_in_movies gim ON m.id = gim.movieId " +
-                    "LEFT JOIN genres g ON g.id = gim.genreId " +
-                    "LEFT JOIN stars_in_movies sim ON m.id = sim.movieId " +
-                    "LEFT JOIN stars s ON sim.starId = s.id " +
-
-                    "LEFT JOIN " +
-                    "(" +
-                        "SELECT starId AS sId, COUNT(movieId) AS movie_ct " +
-                        "FROM stars_in_movies " +
-                        "GROUP BY starId" +
-                    ") AS count_movies ON count_movies.sId = sim.starId " +
-
-                    "LEFT JOIN ratings r ON m.id = r.movieId " +
-                    dynQuery + //WHERE
-                    "GROUP BY m.id, m.title, m.year, m.director" + sortBy + limitOffset;
-*/
+            System.out.println("======= FINAL SQL =======");
+            System.out.println(query);
+            System.out.println("======= PARAMS =======");
+            System.out.println(paramValues);
 
             // Declare our statement
             //Statement statement = conn.createStatement();
             PreparedStatement statement = conn.prepareStatement(query);
+
+            System.out.println("Reached Prepared Statement");
+
             for (int i = 0; i < paramValues.size(); i++) {
                 Object value = paramValues.get(i);
                 if (value instanceof String ) statement.setString(i + 1, (String) value);
@@ -250,6 +292,8 @@ public class MovieListServlet extends HttpServlet {
 
             // Perform the query
             ResultSet rs = statement.executeQuery();
+
+            System.out.println("Reached ResultSet");
 
             JsonArray jsonArray = new JsonArray();
 
@@ -322,10 +366,15 @@ public class MovieListServlet extends HttpServlet {
             responseJson.add("movies", jsonArray);
 
             JsonObject filterArray = new JsonObject();
+
+            /**
             filterArray.addProperty("title", qTitle);
             filterArray.addProperty("year", qYear);
             filterArray.addProperty("director", qDirector);
             filterArray.addProperty("star", qStar);
+            */
+
+            filterArray.addProperty("search", words);
             filterArray.addProperty("genre", qGenre);
             filterArray.addProperty("startsWith", startsWith);
             responseJson.add("filters", filterArray);
@@ -336,8 +385,9 @@ public class MovieListServlet extends HttpServlet {
         } catch (Exception e) {
 
             // Write error message JSON object to output
+            e.printStackTrace();
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("errorMessage", e.getMessage());
+            jsonObject.addProperty("errorMessage", e.toString());
             out.write(jsonObject.toString());
 
             // Set response status to 500 (Internal Server Error)

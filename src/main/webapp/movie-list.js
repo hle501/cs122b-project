@@ -117,12 +117,13 @@ function getParameterByName(name) {
     if (!results[2]) return "";
     return decodeURIComponent(results[2].replace(/\+/g, " "));
 }
-
+/**
 let title = getParameterByName("title");
 let year = getParameterByName("year");
-//let year = parseInt(getParameterByName("year"));
 let director = getParameterByName("director");
 let star = getParameterByName("star");
+*/
+let search = getParameterByName("search");
 let genre = getParameterByName("genre");
 let startsWith = getParameterByName("startsWith");
 let page = parseInt(getParameterByName("page")) || 1;
@@ -132,6 +133,7 @@ let sortBy = getParameterByName("sortBy");
 let fromSession = getParameterByName("fromSession") === "true";
 
 function loadMovies() {
+    debugger;
     let url = "api/movies";
     let params = [];
 
@@ -146,7 +148,7 @@ function loadMovies() {
         sortBy = $("#sortMenu").val();
     }
 
-
+    /**
     if (title) params.push("title=" + encodeURIComponent(title));
     //if (year) params.push("year=" + encodeURIComponent(year));
     if (year !== null && year !== "") {
@@ -154,11 +156,13 @@ function loadMovies() {
     }
     if (director) params.push("director=" + encodeURIComponent(director));
     if (star) params.push("star=" + encodeURIComponent(star));
+    */
+    if (search) params.push("search=" + encodeURIComponent(search));
     if (genre) params.push("genre=" + encodeURIComponent(genre));
     if (startsWith) params.push("startsWith=" + encodeURIComponent(startsWith));
 
     if (sortBy) params.push("sortBy=" + encodeURIComponent(sortBy));
-
+    debugger;
     params.push("page=" + encodeURIComponent(page));
     params.push("limit=" + encodeURIComponent(limit));
 
@@ -198,10 +202,13 @@ function loadMovies() {
 
             let filter = resultData["filters"];
             if (filter) {
+                /**
                 title = filter["title"];
                 year = filter["year"];
                 director = filter["director"];
                 star = filter["star"];
+                */
+                search = filter["search"];
                 genre = filter["genre"];
                 startsWith = filter["startsWith"];
             }

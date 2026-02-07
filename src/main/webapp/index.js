@@ -8,6 +8,8 @@ $(document).ready(function () {
     submitSearchForm(search_form);
     browseTitle(browse_by_title);
     browseGenre(browse_by_genre);
+
+
 })
 
 
@@ -22,8 +24,26 @@ function submitSearchForm(form) {
 
     form.submit(function(event) {
         event.preventDefault();
-        const params = form.serialize(); // title=...&year=... etc
-        window.location.href = "movie-list.html?" + params;
+        //const params = form.serialize(); // title=...&year=... etc
+        //console.log("Serialized form params:", params);
+
+        let inputSearch = $("#inputSearch").val().trim();
+        if (!inputSearch) return;
+        //let params = new URLSearchParams();
+
+        debugger;
+        if (inputSearch) {
+            //params.set("search", inputSearch);
+            debugger;
+            console.log("Redirecting with inputSearch:", inputSearch.toString());
+            window.location.href = "movie-list.html?search=" + encodeURIComponent(inputSearch);
+            debugger;
+        }
+
+
+        //window.location.href = "movie-list.html?" + params.toString(); //+ encodeURIComponent(inputSearch); //+ params;
+
+
     });
 }
 
