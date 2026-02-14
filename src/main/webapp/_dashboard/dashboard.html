@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+        integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+  <title>Dashboard Page</title>
+</head>
+
+<!--<body style="background-color:#FDF5E6;">-->
+<body style="background-color: #c6cdcf; color: white;
+font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+
+<div style="margin: 20px;">
+
+  <h1 style="align-content: center">Employee Dashboard</h1>
+
+  <h3>Add Star</h3>
+  <form id="star_form">
+
+    <label>
+      <input type="text" name="star" id="star" placeholder="Star Name">
+    </label>
+
+    <label>
+      <input type="text" name="birth" id="dob" placeholder="Star DOB">
+    </label>
+    <br>
+
+    <button type="submit">Submit Star</button>
+  </form>
+
+  <h3>Add Movie</h3>
+  <form id="movie_form">
+
+
+    <label>
+      <input type="text" name="movie" id="movieTitle" placeholder="Movie Title">
+    </label>
+
+    <label>
+      <input type="text" name="year" id="movieYear" placeholder="Movie Year">
+    </label>
+    <br>
+    <label>
+      <input type="text" name="director" id="movieDirector" placeholder="Movie Director">
+    </label>
+
+    <label>
+      <input type="text" name="star" id="starName" placeholder="Star Name">
+    </label>
+    <br>
+    <label>
+      <input type="text" name="birth" id="starBirth" placeholder="Star DOB">
+    </label>
+
+    <label>
+      <input type="text" name="genre" id="genre" placeholder="Genre">
+    </label>
+    <br>
+
+    <button type="submit">Submit Movie</button>
+  </form>
+
+  <!--employees meta-->
+  <h3>employees</h3>
+  <table id="employees-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="employees-table-body"></tbody>
+  </table>
+
+  <!--movies meta-->
+  <h3>movies</h3>
+  <table id="movies-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="movies-table-body"></tbody>
+  </table>
+
+  <!--stars meta-->
+  <h3>stars</h3>
+  <table id="stars-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="stars-table-body"></tbody>
+  </table>
+
+  <!--stars_in_movies meta-->
+  <h3>stars_in_movies</h3>
+  <table id="sim-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="sim-table-body"></tbody>
+  </table>
+
+  <!--genres meta-->
+  <h3>genres</h3>
+  <table id="genres-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="genres-table-body"></tbody>
+  </table>
+
+  <!--genres_in_movies meta-->
+  <h3>genres_in_movies</h3>
+  <table id="gim-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="gim-table-body"></tbody>
+  </table>
+
+  <!--creditcards meta-->
+  <h3>creditcards</h3>
+  <table id="creditcards-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="creditcards-table-body"></tbody>
+  </table>
+
+  <!--customers meta-->
+  <h3>customers</h3>
+  <table id="customers-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="customers-table-body"></tbody>
+  </table>
+
+  <!--sales meta-->
+  <h3>sales</h3>
+  <table id="sales-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="sales-table-body"></tbody>
+  </table>
+
+  <!--ratings meta-->
+  <h3>ratings</h3>
+  <table id="ratings-table" class="table table-striped table-hover table-bordered">
+    <thead class="thead-dark">
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody id="ratings-table-body"></tbody>
+  </table>
+
+
+
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+<script src="dashboard.js"></script>
+
+</body>
+</html>
