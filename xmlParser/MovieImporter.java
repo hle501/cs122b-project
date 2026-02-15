@@ -213,6 +213,12 @@ public class MovieImporter {
             String line;
             while ((line = br.readLine()) != null) {
                 String[] data = line.split(",");
+
+                if (data.length < 2) {
+                    System.err.println("StarsInMovies Inconsistency: Missing Star or Movie ID | " + line);
+                    continue;
+                }
+
                 String csvStarId = data[0].trim();
                 String csvMovieId = data[1].trim();
 
@@ -242,7 +248,7 @@ public class MovieImporter {
                 String[] data = line.split(",");
 
                 if (data.length < 2) {
-                    System.err.println("Inconsistency: Line too short | " + line);
+                    System.err.println("GenresInMovies Inconsistency: Line too short | " + line);
                     continue;
                 }
 

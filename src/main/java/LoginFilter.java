@@ -56,8 +56,29 @@ public class LoginFilter implements Filter {
         //        httpRequest.getSession(false).getAttribute("user") == null) {
 
             httpResponse.sendRedirect(httpRequest.getContextPath() + "/login.html");
-            //return;
+            return;
         } else {
+            if (uri.toLowerCase().contains("_dashboard")) {
+                // Assume you stored a 'User' object or a 'role' string in the session
+                // If the role isn't 'employee', block them
+                String userRole = (String) httpRequest.getSession().getAttribute("role");
+
+                if (!"employee".equals(userRole)) {
+                    // Redirect customers away from the dashboard
+                    String referrer = httpRequest.getHeader("Referer");
+
+                    // Safety Check: If there is no referrer (e.g. they typed it in a fresh tab),
+                    // fallback to the main page so they don't get stuck.
+                    if (referrer == null || referrer.contains("_dashboard")) {
+                        referrer = httpRequest.getContextPath() + "/index.html";
+                    }
+
+                    System.out.println("Unauthorized access to dashboard. Redirecting back to: " + referrer);
+                    httpResponse.sendRedirect(referrer+ "?error=unauthorized");
+                    //httpResponse.sendRedirect(httpRequest.getContextPath() + "/index.html");
+                    return;
+                }
+            }
             chain.doFilter(request, response);
         }
     }

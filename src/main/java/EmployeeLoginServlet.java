@@ -89,6 +89,7 @@ public class EmployeeLoginServlet extends HttpServlet {
                     request.getSession().setAttribute("employeeEmail", employeeEmail);
                     request.getServletContext().log("Employee Email in session: " + employeeEmail);
                     // set this user into the session
+                    request.getSession().setAttribute("role", "employee");
                     request.getSession().setAttribute("user", new User(email));
 
                     responseJsonObject.addProperty("status", "success");

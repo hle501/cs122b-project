@@ -90,6 +90,7 @@ public class LoginServlet extends HttpServlet {
                     request.getSession().setAttribute("customerId", customerId);
                     request.getServletContext().log("Customer Id in session: " + customerId);
                     // set this user into the session
+                    request.getSession().setAttribute("role", "customer");
                     request.getSession().setAttribute("user", new User(username));
 
                     responseJsonObject.addProperty("status", "success");
