@@ -1,11 +1,14 @@
 
 import com.google.gson.JsonObject;
 import jakarta.annotation.Resource;
+import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -18,8 +21,15 @@ import org.jasypt.util.password.StrongPasswordEncryptor;
 @WebServlet(name = "EmployeeLoginServlet", urlPatterns = "/_dashboard/api/login")
 public class EmployeeLoginServlet extends HttpServlet {
     // Create a dataSource which registered in web.
-    @Resource(name = "jdbc/moviedb")
+    //@Resource(name = "jdbc/moviedb")
     private DataSource dataSource;
+    public void init(ServletConfig config) {
+        try {
+            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
+        } catch (NamingException e) {
+            e.printStackTrace();
+        }
+    }
 
     /**
      * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)

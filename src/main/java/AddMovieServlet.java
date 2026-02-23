@@ -23,8 +23,15 @@ import java.util.HashMap;
 @WebServlet(name = "AddMovieServlet", urlPatterns = "/_dashboard/api/add_movie")
 public class AddMovieServlet extends HttpServlet {
 
-    @Resource(name = "jdbc/moviedb")
+    //@Resource(name = "jdbc/moviedb")
     private DataSource dataSource;
+    public void init(ServletConfig config) {
+        try {
+            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
+        } catch (NamingException e) {
+            e.printStackTrace();
+        }
+    }
 
     /**
      * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)

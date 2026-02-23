@@ -69,9 +69,9 @@ public class PaymentServlet extends HttpServlet {
         String expiration = request.getParameter("expiration");
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
-        Connection conn = null;
-        try {
-            conn = dataSource.getConnection();
+        //Connection conn = null;
+        try (Connection conn = dataSource.getConnection()) {
+            //conn = dataSource.getConnection();
             conn.setAutoCommit(false);
 
             String checkQuery = "SELECT id FROM creditcards " +
@@ -157,7 +157,7 @@ public class PaymentServlet extends HttpServlet {
             response.setStatus(HttpServletResponse.SC_OK);
 
         }catch (Exception e) {
-            if (conn != null) try { conn.rollback(); } catch (Exception ignored) {}
+            //if (conn != null) try { conn.rollback(); } catch (Exception ignored) {}
             // Write error message JSON object to output
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("errorMessage", e.getMessage());

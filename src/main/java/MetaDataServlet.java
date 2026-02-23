@@ -23,17 +23,17 @@ public class MetaDataServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     // Create a dataSource which registered in web.
-    @Resource(name = "jdbc/moviedb")
+    //@Resource(name = "jdbc/moviedb")
     private DataSource dataSource;
 
-    /**
+
     public void init(ServletConfig config) {
         try {
             dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
         } catch (NamingException e) {
             e.printStackTrace();
         }
-    }*/
+    }
 
     /**
      * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
