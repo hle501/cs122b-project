@@ -1,5 +1,71 @@
 # cs122b-winter-2026-one
 
+Project 4
+
+Demo Video 4.1:
+
+Demo Video 4.2:
+
+Filenames with Prepared Statements:
+
+src/main/java/AddStarServlet
+
+src/main/java/AutoCompleteServlet
+
+src/main/java/EmployeeLoginServlet.java
+
+src/main/java/GenreServlet.java
+
+src/main/java/LoginServlet.java
+
+src/main/java/MetaDataServlet.java
+
+src/main/java/MovieListServlet.java
+
+src/main/java/PaymentServlet.java
+
+src/main/java/SingleMovieServlet.java
+
+src/main/java/SingleStarServlet.java
+
+src/main/java/MovieImporter.java
+
+
+
+Filenames using JDBC Connection Pooling:
+
+src/main/java/AddMovieServlet
+
+src/main/java/AddStarServlet
+
+src/main/java/AutoCompleteServlet
+
+src/main/java/EmployeeLoginServlet.java
+
+src/main/java/GenreServlet.java
+
+src/main/java/LoginServlet.java
+
+src/main/java/MetaDataServlet.java
+
+src/main/java/MovieListServlet.java
+
+src/main/java/PaymentServlet.java
+
+src/main/java/SingleMovieServlet.java
+
+src/main/java/SingleStarServlet.java
+
+    
+Explain how Connection Pooling is utilized in the Fabflix code.
+
+In the java code above, connectiong pooling reduces the number of new connections. The datasource is set to (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb") as the pool resource.
+Connection conn = dataSource.getConnection() is used in the try-catch block to get the connection from the datasource. After the try-catch block, since conn is a pooled connection, it goes back into the pool for the next user.
+    
+Explain how Connection Pooling works with two backend SQL.
+
+The two backend SQLs have different purposes and can share the workload since connection pooling is managing two different streams of data. When the workload is shared, the backend SQLs are getting less overwhelmed and if one of them crashes, the pooling can rely on the other backend.
+
 Project 3
 
 Demo Video 3: https://drive.google.com/file/d/1h-K2KRMhFicYUT-4rcNgMCYjmhOG2YjP/view?usp=sharing
