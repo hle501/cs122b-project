@@ -4,6 +4,31 @@
 <meta http-equiv="Expires" content="0" />
 <html lang="en">
 <head>
+
+    <style>
+        /* Dropdown container */
+        .autocomplete-suggestions {
+            border: 1px solid #999;
+            background: #c6cdcf;
+            overflow: auto;
+            z-index: 9999;
+        }
+
+        /* Suggestion row */
+        .autocomplete-suggestion {
+            padding: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        /* Highlight on arrow key navigation */
+        .autocomplete-selected {
+            background: #e9e9e9;
+            font-weight: bold;
+        }
+    </style>
+
     <meta charset="utf-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -68,7 +93,10 @@ font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
-
+<!-- jQuery is required
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>-->
+<!-- include jquery autocomplete JS  -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.devbridge-autocomplete/1.4.11/jquery.autocomplete.min.js"></script>
 <script src="index.js"></script>
 
 </body>
