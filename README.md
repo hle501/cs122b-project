@@ -6,6 +6,10 @@ Demo Video 4.1:
 
 Demo Video 4.2:
 
+# Connection Pooling
+
+#### Include the filename/path of all code/configuration files in GitHub of using JDBC Connection Pooling.
+
 Filenames with Prepared Statements:
 
 src/main/java/AddStarServlet
@@ -56,15 +60,50 @@ src/main/java/SingleMovieServlet.java
 
 src/main/java/SingleStarServlet.java
 
-    
-Explain how Connection Pooling is utilized in the Fabflix code.
+#### Explain how Connection Pooling is utilized in the Fabflix code.
 
 In the java code above, connectiong pooling reduces the number of new connections. The datasource is set to (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb") as the pool resource.
 Connection conn = dataSource.getConnection() is used in the try-catch block to get the connection from the datasource. After the try-catch block, since conn is a pooled connection, it goes back into the pool for the next user.
     
-Explain how Connection Pooling works with two backend SQL.
+#### Explain how Connection Pooling works with two backend SQL.
 
 The two backend SQLs have different purposes and can share the workload since connection pooling is managing two different streams of data. When the workload is shared, the backend SQLs are getting less overwhelmed and if one of them crashes, the pooling can rely on the other backend.
+
+# Master/Slave
+
+### Include the filename/path of all code/configuration files in GitHub of routing queries to Master/Slave SQL.
+
+src/main/webapp/META-INF/context.xml
+
+Read/Write Routing (Master):
+
+src/main/java/AddMovieServlet
+
+src/main/java/AddStarServlet
+
+src/main/java/PaymentServlet.java
+
+Read Routing (Slave):
+
+src/main/java/AutoCompleteServlet
+
+src/main/java/EmployeeLoginServlet.java
+
+src/main/java/GenreServlet.java
+
+src/main/java/LoginServlet.java
+
+src/main/java/MetaDataServlet.java
+
+src/main/java/MovieListServlet.java
+
+src/main/java/SingleMovieServlet.java
+
+src/main/java/SingleStarServlet.java
+
+#### How read/write requests were routed to Master/Slave SQL?
+
+The context.xml sets up two resources, jdbc/slave and jdbc/master. The java servlets that reads the database looks up "java:comp/env/jdbc/slave" for its slave instance. The java servlets that writes to the database looks up "java:comp/env/jdbc/master" for its master instance.
 
 Project 3
 
