@@ -116,13 +116,13 @@ The context.xml sets up two resources, jdbc/slave and jdbc/master. The java serv
 | Case 1: HTTP/1 thread                          | ![](path to image in img/)   | 176                         | 226                                  | 225                        | ??           |
 | Case 2: HTTP/10 threads                        | ![](path to image in img/)   | 1012                         | 1712                                  | 1711                        | ??           |
 | Case 3: HTTPS/10 threads                       | ![](path to image in img/)   | 3072                         | 5942                                  | 5940                        | ??           |
-| Case 4: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | ??                         | ??                                  | ??                        | ??           |
+| Case 4: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | 1819                         | 1776                                  | 1764                        | ??           |
 
 | **Scaled Version Test Plan**                   | **Graph Results Screenshot** | **Average Query Time(ms)** | **Average Search Servlet Time(ms)** | **Average JDBC Time(ms)** | **Analysis** |
 |------------------------------------------------|------------------------------|----------------------------|-------------------------------------|---------------------------|--------------|
 | Case 1: HTTP/1 thread                          | ![](path to image in img/)   | 171                         | 230                                  | 229                        | ??           |
 | Case 2: HTTP/10 threads                        | ![](path to image in img/)   | 1798                         | 1755                                  | 1754                        | ??           |
-| Case 3: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | ??                         | ??                                  | ??                        | ??           |
+| Case 3: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | 1767                         | 1720                                  | 1706                        | ??           |
 
 Project 3
 
