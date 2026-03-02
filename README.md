@@ -2,9 +2,9 @@
 
 Project 4
 
-Demo Video 4.1:
+Demo Video 4.1: https://drive.google.com/file/d/1P1SJ-A3K2X3i7WAC1WIRMu5b9BxVNnaN/view?usp=sharing 
 
-Demo Video 4.2:
+Demo Video 4.2: https://drive.google.com/file/d/1ptNwvhwSqIYUA3IbbeXFGeYsRenhEhxc/view?usp=sharing
 
 # Connection Pooling
 
@@ -107,7 +107,7 @@ The context.xml sets up two resources, jdbc/slave and jdbc/master. The java serv
 
 - # JMeter TS/TJ Time Logs
     - #### Instructions of how to use the `log_processing.*` script to process the JMeter logs.
-     After running 1000 queries using JMeter, performance_log.txt is created in the root folder. In the root folder, the command (use sudo python3 log_processing.py performance_log.txt) to process the JMeter logs.
+     Run cd /var/lib/tomcat10/webapps/cs122b-winter-2026-one/ to find performance_log.txt. Then run sudo python3 log_processing.py performance_log.txt to get ts and tj.
 
 - # JMeter TS/TJ Time Measurement Report
 
