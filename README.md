@@ -122,7 +122,7 @@ The context.xml sets up two resources, jdbc/slave and jdbc/master. The java serv
 |------------------------------------------------|------------------------------|----------------------------|-------------------------------------|---------------------------|--------------|
 | Case 1: HTTP/1 thread                          | ![](path to image in img/)   | 402                         | 229                                  | 227                        | ??           |
 | Case 2: HTTP/10 threads                        | ![](path to image in img/)   | 913                         | 500                                  | 499                        | ??           |
-| Case 3: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | 1767                         | 1720                                  | 1706                        | ??           |
+| Case 3: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | 919                         | 494                                  | 486                        | ??           |
 
 Project 3
 
