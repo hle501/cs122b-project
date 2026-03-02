@@ -108,6 +108,7 @@ The context.xml sets up two resources, jdbc/slave and jdbc/master. The java serv
 - # JMeter TS/TJ Time Logs
     - #### Instructions of how to use the `log_processing.*` script to process the JMeter logs.
      Run cd /var/lib/tomcat10/webapps/cs122b-winter-2026-one/ to find performance_log.txt. Then run sudo python3 log_processing.py performance_log.txt to get ts and tj.
+  When doing the scaled section, run cat /var/lib/tomcat10/webapps/cs122b-winter-2026-one/performance_log.txt in the slave terminal. Run nano slave_log.txt in the master terminal and copy content from slave performance_log to slave_log.txt. Run cat performance_log.txt slave_log.txt > combined_scaled.txt and python3 log_processing.py combined_scaled.txt.
 
 - # JMeter TS/TJ Time Measurement Report
 
