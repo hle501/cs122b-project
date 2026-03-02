@@ -32,17 +32,27 @@ public class MovieListServlet extends HttpServlet {
     private DataSource dataSource;
 
     public void init(ServletConfig config) {
+
         try {
             dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/slave");
         } catch (NamingException e) {
             e.printStackTrace();
         }
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+
     }
 
     /**
      * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
      */
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+
+
 
         HttpSession session = request.getSession();
 
@@ -78,7 +88,10 @@ public class MovieListServlet extends HttpServlet {
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
         try (Connection conn = dataSource.getConnection()) {
-
+        /**try (Connection conn = java.sql.DriverManager.getConnection(
+                    "jdbc:mysql://localhost:3306/moviedb?autoReconnect=true&allowPublicKeyRetrieval=true&useSSL=false",
+                    "mytestuser",
+                    "My6$Password")) {*/
 
             // Setting Search Components
             /**
@@ -290,6 +303,7 @@ public class MovieListServlet extends HttpServlet {
                 else if (value instanceof Integer) statement.setInt(i + 1, (Integer) value);
             }
 
+            long startTimeTJ = System.nanoTime();
             // Perform the query
             ResultSet rs = statement.executeQuery();
 
@@ -348,6 +362,12 @@ public class MovieListServlet extends HttpServlet {
 
                 jsonArray.add(jsonObject);
             }
+
+            long endTimeTJ = System.nanoTime();
+            long elapsedTimeTJ = endTimeTJ - startTimeTJ;
+
+            request.setAttribute("elapsedTimeTJ", elapsedTimeTJ);
+
             rs.close();
             statement.close();
 
