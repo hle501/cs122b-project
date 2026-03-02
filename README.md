@@ -113,16 +113,16 @@ The context.xml sets up two resources, jdbc/slave and jdbc/master. The java serv
 
 | **Single-instance Version Test Plan**          | **Graph Results Screenshot** | **Average Query Time(ms)** | **Average Search Servlet Time(ms)** | **Average JDBC Time(ms)** | **Analysis** |
 |------------------------------------------------|------------------------------|----------------------------|-------------------------------------|---------------------------|--------------|
-| Case 1: HTTP/1 thread                          | ![](path to image in img/)   | 387                         | 227                                  | 226                        | ??           |
-| Case 2: HTTP/10 threads                        | ![](path to image in img/)   | 1512                         | 1222                                  | 1221                        | ??           |
-| Case 3: HTTPS/10 threads                       | ![](path to image in img/)   | 5634                         | 5526                                  | 5525                        | ??           |
-| Case 4: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | 1548                         | 1228                                  | 1215                        | ??           |
+| Case 1: HTTP/1 thread                          | ![](path to image in img/)   | 387                         | 227                                  | 226                        | This is the control and the system is under no stress. Database query is the primary consumer of time           |
+| Case 2: HTTP/10 threads                        | ![](path to image in img/)   | 1512                         | 1222                                  | 1221                        | The lantency increased from 387ms to 1512ms. There is wait time for each thread, since CPU and Database handle multiple requests.           |
+| Case 3: HTTPS/10 threads                       | ![](path to image in img/)   | 5634                         | 5526                                  | 5525                        | 5634ms is a massive jump. HTTPS added significant computational cost to every single request on a single instance.           |
+| Case 4: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | 1548                         | 1228                                  | 1215                        | Tq is higher than Case 2. Ts and Tj have wider gap than Case 2. Time was lost establishing new connections.          |
 
 | **Scaled Version Test Plan**                   | **Graph Results Screenshot** | **Average Query Time(ms)** | **Average Search Servlet Time(ms)** | **Average JDBC Time(ms)** | **Analysis** |
 |------------------------------------------------|------------------------------|----------------------------|-------------------------------------|---------------------------|--------------|
-| Case 1: HTTP/1 thread                          | ![](path to image in img/)   | 402                         | 229                                  | 227                        | ??           |
-| Case 2: HTTP/10 threads                        | ![](path to image in img/)   | 913                         | 500                                  | 499                        | ??           |
-| Case 3: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | 919                         | 494                                  | 486                        | ??           |
+| Case 1: HTTP/1 thread                          | ![](path to image in img/)   | 402                         | 229                                  | 227                        | Tq of 402 is slightly higher than that of Single Case 1. The request has to hop through the Load Balancer, adding a small network delay          |
+| Case 2: HTTP/10 threads                        | ![](path to image in img/)   | 913                         | 500                                  | 499                        | By splitting the load across two instances, performance improved drastically compared to the single-instance version.           |
+| Case 3: HTTP/10 threads/No connection pooling  | ![](path to image in img/)   | 919                         | 494                                  | 486                        | Results similar to Pooling Results. With 10 threads split across 2 machines, the connection overhead is less of a bottleneck than the DB processing itself.           |
 
 Project 3
 
