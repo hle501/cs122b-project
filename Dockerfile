@@ -13,7 +13,8 @@ COPY . .
 RUN mvn clean package
 
 # download all the necessary software to run tomcat (this is another base image)
-FROM tomcat:10-jdk11
+# FROM tomcat:10-jdk11
+FROM tomcat:9-jdk11
 
 # `cd` into the "app" folder inside the machine
 WORKDIR /app
