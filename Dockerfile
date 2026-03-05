@@ -19,7 +19,11 @@ FROM tomcat:10-jdk11
 WORKDIR /app
 
 # Copy the MySQL connector so Tomcat can handle JNDI resources
-COPY ./lib/mysql-connector-j-8.x.x.jar /usr/local/tomcat/lib/
+# COPY ./lib/mysql-connector-j-8.x.x.jar /usr/local/tomcat/lib/
+
+# This ensures JNDI (the Resources in your context.xml) can work.
+RUN find /root/.m2/repository -name "mysql-connector-j-*.jar" -exec cp {} /usr/local/tomcat/lib/ \; || \
+    find /root/.m2/repository -name "mysql-connector-java-*.jar" -exec cp {} /usr/local/tomcat/lib/ \;
 
 # copy the war file what we have generated earlier into the tomcat webapps folder inside the container
 COPY --from=builder /app/target/cs122b-winter-2026-one.war /usr/local/tomcat/webapps/cs122b-winter-2026-one.war
