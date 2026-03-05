@@ -41,14 +41,18 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <!--Added-->
+                <!--<version>3.11.0</version>-->
                 <configuration>
-                    <source>11</source>
-                    <target>11</target>
+                    <source>11</source> <!--Changed from 17-->
+                    <target>11</target> <!--Changed from 17-->
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
+                <!--Added-->
+                <!--<version>3.4.0</version>-->
                 <configuration>
                     <warSourceDirectory>src/main/webapp</warSourceDirectory>
                 </configuration>
