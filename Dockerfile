@@ -20,6 +20,7 @@ WORKDIR /app
 
 # Copy the MySQL connector so Tomcat can handle JNDI resources
 # COPY ./lib/mysql-connector-j-8.x.x.jar /usr/local/tomcat/lib/
+COPY --from=builder /root/.m2/repository/com/mysql/mysql-connector-j/*/*.jar /usr/local/tomcat/lib/
 
 # This ensures JNDI (the Resources in your context.xml) can work.
 RUN find /root/.m2/repository -name "mysql-connector-j-*.jar" -exec cp {} /usr/local/tomcat/lib/ \; || \
