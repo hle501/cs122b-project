@@ -13,8 +13,8 @@ COPY . .
 RUN mvn clean package
 
 # download all the necessary software to run tomcat (this is another base image)
-# FROM tomcat:10-jdk11
-FROM tomcat:9-jdk11
+FROM tomcat:10-jdk11
+# FROM tomcat:9-jdk11
 
 # `cd` into the "app" folder inside the machine
 WORKDIR /app
@@ -24,7 +24,7 @@ WORKDIR /app
 COPY --from=builder /root/.m2/repository/com/mysql/mysql-connector-j/*/*.jar /usr/local/tomcat/lib/
 
 # copy the war file what we have generated earlier into the tomcat webapps folder inside the container
-COPY --from=builder /app/target/cs122b-winter-2026-one.war /usr/local/tomcat/webapps/cs122b-winter-2026-one.war
+COPY --from=builder /app/target/cs122b-winter-2026-one.war /usr/local/tomcat/webapps/ROOT.war
 
 # open the 8080 port of the container, so that outside requests can reach the tomcat server
 EXPOSE 8080
