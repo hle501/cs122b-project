@@ -21,6 +21,13 @@ spec:
                 name: my-login-service    # Name of the Service receiving traffic
                 port:
                   number: 8080                # Service port to forward traffic to
+          - path: /cs122b-winter-2026-one/.*login.*
+            pathType: ImplementationSpecific   # Implementation-specific path matching for regex
+            backend:
+              service:
+                name: my-login-service
+                port:
+                  number: 8080
           - path: /
             pathType: Prefix                  # All other requests matching '/' go here
             backend:
