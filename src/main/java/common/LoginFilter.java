@@ -23,11 +23,15 @@ public class LoginFilter implements Filter {
      */
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
+
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
         String uri = httpRequest.getRequestURI(); //.toLowerCase();
         System.out.println("common.LoginFilter: " + uri);
+
+        boolean allowed = isUrlAllowedWithoutLogin(uri);
+        System.out.println("URI: " + uri + " | Allowed: " + allowed);
 
         /**
         // Allow static resources
@@ -123,13 +127,14 @@ public class LoginFilter implements Filter {
                 || uri.contains("js")
                 || uri.contains("bootstrap")
                 || uri.contains("jquery");*/
-        return allowedURIs.stream().anyMatch(uri.toLowerCase()::endsWith);
+        //return allowedURIs.stream().anyMatch(uri.toLowerCase()::endsWith);
+        return allowedURIs.stream().anyMatch(allowed -> uri.endsWith(allowed));
     }
 
     public void init(FilterConfig fConfig) {
-        allowedURIs.add("login.html");
-        allowedURIs.add("login.js");
-        allowedURIs.add("api/login");
+        allowedURIs.add("/login.html");
+        allowedURIs.add("/login.js");
+        allowedURIs.add("/api/login");
         common.RedisUtil.init();
     }
 
