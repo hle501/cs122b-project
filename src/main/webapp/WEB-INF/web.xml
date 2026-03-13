@@ -24,6 +24,16 @@
         <url-pattern>/api/movies</url-pattern>
     </servlet-mapping>
 
+    <servlet>
+        <servlet-name>LoginServlet</servlet-name>
+        <servlet-class>login.LoginServlet</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>LoginServlet</servlet-name>
+        <url-pattern>/api/login</url-pattern>
+    </servlet-mapping>
+
     <!--<security-constraint>
         <web-resource-collection>
             <web-resource-name>HTTPSOnly</web-resource-name>
