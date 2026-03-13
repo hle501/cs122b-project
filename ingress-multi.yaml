@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1             # Specifies Ingress API version
 kind: Ingress                                # Defines this resource as an Ingress
 metadata:
-  name: my-movies-ingress                # Names this Ingress resource
+  name: my-movie-ingress                # Names this Ingress resource
   namespace: default                         # Places this Ingress in the 'default' namespace
   annotations:
     # Sticky-session affinity annotations are intentionally omitted.
