@@ -16,7 +16,7 @@
     </resource-ref>
     <servlet>
         <servlet-name>MovieListServlet</servlet-name>
-        <servlet-class>MovieListServlet</servlet-class>
+        <servlet-class>movies.MovieListServlet</servlet-class>
     </servlet>
 
     <servlet-mapping>

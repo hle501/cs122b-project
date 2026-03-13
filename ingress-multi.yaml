@@ -1,0 +1,37 @@
+apiVersion: networking.k8s.io/v1             # Specifies Ingress API version
+kind: Ingress                                # Defines this resource as an Ingress
+metadata:
+  name: my-movies-ingress                # Names this Ingress resource
+  namespace: default                         # Places this Ingress in the 'default' namespace
+  annotations:
+    # Sticky-session affinity annotations are intentionally omitted.
+    # With Redis-backed state, ingress can distribute requests across star pods.
+    nginx.ingress.kubernetes.io/use-regex: "true"            # Enables regex matching for paths
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "route"
+spec:
+  ingressClassName: nginx                     # Use 'nginx' as the Ingress controller
+  rules:
+    - http:
+        paths:
+          - path: /cs122b-winter-2026-one/api/login
+            pathType: Prefix                  # Requests beginning with '/api/login' go here
+            backend:
+              service:
+                name: my-login-service    # Name of the Service receiving traffic
+                port:
+                  number: 8080                # Service port to forward traffic to
+          - path: /cs122b-winter-2026-one/.*login.*
+            pathType: ImplementationSpecific   # Implementation-specific path matching for regex
+            backend:
+              service:
+                name: my-login-service
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix                  # All other requests matching '/' go here
+            backend:
+              service:
+                name: my-movies-service     # Name of the Service receiving traffic
+                port:
+                  number: 8080

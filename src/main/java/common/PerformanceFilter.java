@@ -1,8 +1,10 @@
+package common;
+
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import java.io.*;
 
-@WebFilter(filterName = "PerformanceFilter", urlPatterns = "/api/movies")
+@WebFilter(filterName = "common.PerformanceFilter", urlPatterns = "/api/movies")
 public class PerformanceFilter implements Filter {
 
     @Override
@@ -14,7 +16,7 @@ public class PerformanceFilter implements Filter {
 
         long startTimeTS = System.nanoTime();
 
-        // Pass the request along the chain to the MovieListServlet
+        // Pass the request along the chain to the movies.MovieListServlet
         chain.doFilter(request, response);
 
         long endTimeTS = System.nanoTime();

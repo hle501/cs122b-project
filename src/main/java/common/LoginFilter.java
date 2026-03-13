@@ -1,4 +1,4 @@
-//package main.java;
+package common;//package main.java;
 
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
@@ -6,15 +6,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import jakarta.servlet.http.Cookie;
 
 /**
- * Servlet Filter implementation class LoginFilter
+ * Servlet Filter implementation class common.LoginFilter
  */
 
-@WebFilter(filterName = "LoginFilter", urlPatterns = "/*")
+@WebFilter(filterName = "common.LoginFilter", urlPatterns = "/*")
 public class LoginFilter implements Filter {
     private final ArrayList<String> allowedURIs = new ArrayList<>();
-
+    private static final int SESSION_TTL_SECONDS = 24 * 60 * 60;
     /**
      * @see Filter#doFilter(ServletRequest, ServletResponse, FilterChain)
      */
@@ -24,7 +27,7 @@ public class LoginFilter implements Filter {
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
         String uri = httpRequest.getRequestURI(); //.toLowerCase();
-        System.out.println("LoginFilter: " + uri);
+        System.out.println("common.LoginFilter: " + uri);
 
         /**
         // Allow static resources
@@ -50,37 +53,51 @@ public class LoginFilter implements Filter {
         }
 
         // Redirect to login page if the "user" attribute doesn't exist in session
-        if (httpRequest.getSession().getAttribute("user") == null) {
+        String sessionId = getCookieValue(httpRequest, "redisSessionId");
+        if (sessionId == null) {
+        //if (httpRequest.getSession().getAttribute("user") == null) {
 
         //if (httpRequest.getSession(false) == null ||
         //        httpRequest.getSession(false).getAttribute("user") == null) {
 
             httpResponse.sendRedirect(httpRequest.getContextPath() + "/login.html");
             return;
-        } else {
-            if (uri.toLowerCase().contains("_dashboard")) {
-                // Assume you stored a 'User' object or a 'role' string in the session
-                // If the role isn't 'employee', block them
-                String userRole = (String) httpRequest.getSession().getAttribute("role");
-
-                if (!"employee".equals(userRole)) {
-                    // Redirect customers away from the dashboard
-                    String referrer = httpRequest.getHeader("Referer");
-
-                    // Safety Check: If there is no referrer (e.g. they typed it in a fresh tab),
-                    // fallback to the main page so they don't get stuck.
-                    if (referrer == null || referrer.contains("_dashboard")) {
-                        referrer = httpRequest.getContextPath() + "/index.html";
-                    }
-
-                    System.out.println("Unauthorized access to dashboard. Redirecting back to: " + referrer);
-                    httpResponse.sendRedirect(referrer+ "?error=unauthorized");
-                    //httpResponse.sendRedirect(httpRequest.getContextPath() + "/index.html");
-                    return;
-                }
-            }
-            chain.doFilter(request, response);
         }
+
+        String sessionKey = "session:" + sessionId;
+        String sessionJson = common.RedisUtil.get(sessionKey);
+
+        if (sessionJson == null || sessionJson.isEmpty()) {
+            httpResponse.sendRedirect(httpRequest.getContextPath() + "/login.html");
+            return;
+        }
+
+
+        JsonObject sessionObject = JsonParser.parseString(sessionJson).getAsJsonObject();
+        String userRole = sessionObject.has("role") ? sessionObject.get("role").getAsString() : "customer";
+        if (uri.toLowerCase().contains("_dashboard")) {
+            // Assume you stored a 'login.User' object or a 'role' string in the session
+            // If the role isn't 'employee', block them
+            //String userRole = (String) httpRequest.getSession().getAttribute("role");
+
+            if (!"employee".equals(userRole)) {
+                // Redirect customers away from the dashboard
+                String referrer = httpRequest.getHeader("Referer");
+
+                // Safety Check: If there is no referrer (e.g. they typed it in a fresh tab),
+                // fallback to the main page so they don't get stuck.
+                if (referrer == null || referrer.contains("_dashboard")) {
+                    referrer = httpRequest.getContextPath() + "/index.html";
+                }
+
+                System.out.println("Unauthorized access to dashboard. Redirecting back to: " + referrer);
+                httpResponse.sendRedirect(referrer+ "?error=unauthorized");
+                //httpResponse.sendRedirect(httpRequest.getContextPath() + "/index.html");
+                return;
+            }
+        }
+        chain.doFilter(request, response);
+
     }
 
     private boolean isUrlAllowedWithoutLogin(String uri) {
@@ -113,6 +130,19 @@ public class LoginFilter implements Filter {
         allowedURIs.add("login.html");
         allowedURIs.add("login.js");
         allowedURIs.add("api/login");
+        common.RedisUtil.init();
+    }
+
+    private String getCookieValue(HttpServletRequest request, String cookieName) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if (cookie.getName().equals(cookieName)) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return null;
     }
 
     public void destroy() {

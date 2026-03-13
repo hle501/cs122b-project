@@ -28,6 +28,12 @@
             <artifactId>gson</artifactId>
             <version>2.10.1</version>
         </dependency>
+        <!--Added for Task 4-->
+        <dependency>
+            <groupId>redis.clients</groupId>
+            <artifactId>jedis</artifactId>
+            <version>5.1.0</version>
+        </dependency>
         <dependency>
             <groupId>org.jasypt</groupId>
             <artifactId>jasypt</artifactId>
@@ -36,7 +42,7 @@
     </dependencies>
     <build>
         <finalName>cs122b-winter-2026-one</finalName>
-        <sourceDirectory>.</sourceDirectory>
+        <sourceDirectory>${endpointDir}</sourceDirectory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -53,8 +59,10 @@
                 <artifactId>maven-war-plugin</artifactId>
                 <!--Added-->
                 <!--<version>3.4.0</version>-->
+                <version>3.3.2</version>
                 <configuration>
                     <warSourceDirectory>src/main/webapp</warSourceDirectory>
+                    <warSourceExcludes>${excludes}</warSourceExcludes>
                 </configuration>
             </plugin>
             <plugin>
@@ -75,6 +83,50 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.2.0</version>
+                <executions>
+                    <execution>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>src/main/java/common</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>login</id>
+            <properties>
+                <endpointDir>src/main/java/login</endpointDir>
+                <excludes>**/index.html, **/index.js,
+                    **/confirmation.html, **/confirmation.js,
+                    **/movie-list.html, **/movie-list.js,
+                    **/payment.html, **/payment.js,
+                    **/shopping-cart.html, **/shopping-cart.js,
+                    **/single-movie.html, **/single-movie.js,
+                    **/single-star.html, **/single-star.js
+                    **/_dashboard/dashboard.html, **/_dashboard/dashboard.js</excludes>
+            </properties>
+        </profile>
+        <profile>
+            <id>movies</id>
+            <properties>
+                <endpointDir>src/main/java/movies</endpointDir>
+                <excludes>**/login.html, **/login.js,
+                    **/_dashboard/login.html, **/_dashboard/login.js</excludes>
+            </properties>
+        </profile>
+    </profiles>
+
 </project>

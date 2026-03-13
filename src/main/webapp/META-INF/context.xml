@@ -46,5 +46,5 @@
               timeBetweenEvictionRunsMillis="30000"/>
     <!--url="jdbc:mysql://172.31.24.75:3306/moviedb?autoReconnect=true&amp;allowPublicKeyRetrieval=true&amp;useSSL=false&amp;cachePrepStmts=true"
               -->
-
+    <Environment name="redis/Address" type="java.lang.String" value="redis-service:6379"/>
 </Context>

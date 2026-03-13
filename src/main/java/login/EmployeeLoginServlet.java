@@ -1,6 +1,7 @@
+package login;
 
+import common.RedisUtil;
 import com.google.gson.JsonObject;
-import jakarta.annotation.Resource;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -15,10 +16,15 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.UUID;
+import jakarta.servlet.http.Cookie;
 
 import org.jasypt.util.password.StrongPasswordEncryptor;
 
-@WebServlet(name = "EmployeeLoginServlet", urlPatterns = "/_dashboard/api/login")
+@WebServlet(name = "login.EmployeeLoginServlet", urlPatterns = "/_dashboard/api/login")
 public class EmployeeLoginServlet extends HttpServlet {
     // Create a dataSource which registered in web.
     //@Resource(name = "jdbc/moviedb")
@@ -29,6 +35,11 @@ public class EmployeeLoginServlet extends HttpServlet {
         } catch (NamingException e) {
             e.printStackTrace();
         }
+    }
+
+    private static final int SESSION_TTL_SECONDS = 24 * 60 * 60;
+    public void init() {
+        RedisUtil.init();
     }
 
     /**
@@ -104,6 +115,22 @@ public class EmployeeLoginServlet extends HttpServlet {
 
                     responseJsonObject.addProperty("status", "success");
                     responseJsonObject.addProperty("message", "success");
+
+                    DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+                    String loginTime = dateFormat.format(new Date());
+                    String sessionId = UUID.randomUUID().toString();
+                    // Serialize login session data as JSON for Redis set/get usage.
+                    JsonObject sessionObject = new JsonObject();
+                    sessionObject.addProperty("email", email);
+                    sessionObject.addProperty("loginTime", loginTime);
+                    // set(session:<id>, <serialized session json>, ttl): this is our login session store.
+                    RedisUtil.set("session:" + sessionId, sessionObject.toString(), SESSION_TTL_SECONDS);
+
+                    Cookie sessionCookie = new Cookie("redisSessionId", sessionId);
+                    sessionCookie.setHttpOnly(true);
+                    sessionCookie.setPath("/");
+                    sessionCookie.setMaxAge(SESSION_TTL_SECONDS);
+                    response.addCookie(sessionCookie);
                 }
                 else {
                     // Login fail

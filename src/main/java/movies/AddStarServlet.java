@@ -1,27 +1,25 @@
-import com.google.gson.JsonArray;
+package movies;
+
 import com.google.gson.JsonObject;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 
-import jakarta.annotation.Resource;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.PreparedStatement;
 
-@WebServlet(name = "AddMovieServlet", urlPatterns = "/_dashboard/api/add_movie")
-public class AddMovieServlet extends HttpServlet {
+@WebServlet(name = "movies.AddStarServlet", urlPatterns = "/_dashboard/api/add_star")
+public class AddStarServlet extends HttpServlet {
 
     //@Resource(name = "jdbc/moviedb")
     private DataSource dataSource;
@@ -44,50 +42,49 @@ public class AddMovieServlet extends HttpServlet {
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
 
-        String movieTitle = request.getParameter("movie");
-        String movieYear = request.getParameter("year");
-        String movieDirector = request.getParameter("director");
+
         String starName = request.getParameter("star");
         String starDOB = request.getParameter("birth");
-        String genreName = request.getParameter("genre");
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
 
         try (Connection conn = dataSource.getConnection()) {
 
-            String sql = "{call add_movie(?, ?, ?, ?, ?, ?, ?)}"; // 7 parameters
-            CallableStatement statement = conn.prepareCall(sql);
-            statement.setString(1, movieTitle);
-            statement.setInt(2, Integer.parseInt(movieYear));
-            statement.setString(3, movieDirector);
-            statement.setString(4, starName);
-            //statement.setString(5, starDOB);
+            String maxId = "SELECT MAX(id) FROM stars";
+            PreparedStatement idStmt = conn.prepareStatement(maxId);
+            ResultSet rs = idStmt.executeQuery();
+
+            String newId = "nm0000001"; // Default if table is empty
+            if (rs.next()) {
+                String lastId = rs.getString(1);
+                int lastNum = Integer.parseInt(lastId.substring(2));
+                newId = "nm" + (lastNum + 1);
+            }
+
+            String insertQuery = "INSERT INTO stars (id, name, birthYear)" +
+                    "VALUES (?, ?, ?)";
+
+            PreparedStatement insertStatement = conn.prepareStatement(insertQuery);
+            insertStatement.setString(1, newId);
+            insertStatement.setString(2, starName);
 
             if (starDOB == null || starDOB.trim().isEmpty()) {
-                statement.setNull(5, java.sql.Types.INTEGER);
+                insertStatement.setNull(3, java.sql.Types.INTEGER);
             } else {
                 try {
-                    statement.setInt(5, Integer.parseInt(starDOB));
+                    insertStatement.setInt(3, Integer.parseInt(starDOB));
                 } catch (NumberFormatException e) {
-                    statement.setNull(5, java.sql.Types.INTEGER);
+                    insertStatement.setNull(3, java.sql.Types.INTEGER);
                 }
             }
+            //insertStatement.setString(3, starDOB);
+            insertStatement.executeUpdate();
 
-            statement.setString(6, genreName);
-
-            statement.registerOutParameter(7, java.sql.Types.VARCHAR);
-            statement.execute();
-            String resultMessage = statement.getString(7);
-
-            statement.close();
+            insertStatement.close();
 
             JsonObject responseJson = new JsonObject();
-            if (resultMessage != null && resultMessage.startsWith("Error")) {
-                responseJson.addProperty("status", "fail");
-            } else {
-                responseJson.addProperty("status", "success");
-            }
-            responseJson.addProperty("message", resultMessage);
+            responseJson.addProperty("status", "success");
+            responseJson.addProperty("message", "Added " + starName + " with ID " + newId);
             out.write(responseJson.toString());
             response.setStatus(HttpServletResponse.SC_OK);
 
