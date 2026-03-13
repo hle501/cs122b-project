@@ -7,7 +7,6 @@ metadata:
     # Sticky-session affinity annotations are intentionally omitted.
     # With Redis-backed state, ingress can distribute requests across star pods.
     nginx.ingress.kubernetes.io/use-regex: "true"            # Enables regex matching for paths
-    nginx.ingress.kubernetes.io/rewrite-target: /api/login
     nginx.ingress.kubernetes.io/affinity: "cookie"
     nginx.ingress.kubernetes.io/session-cookie-name: "route"
 spec:
