@@ -27,8 +27,15 @@ public class LoginFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
+
+
         String uri = httpRequest.getRequestURI(); //.toLowerCase();
         System.out.println("common.LoginFilter: " + uri);
+
+        if (uri.endsWith("/api/login")) {
+            chain.doFilter(request, response);
+            return;
+        }
 
         boolean allowed = isUrlAllowedWithoutLogin(uri);
         System.out.println("URI: " + uri + " | Allowed: " + allowed);
