@@ -1,3 +1,5 @@
+package movies;//package main.java;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -12,12 +14,11 @@ import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
-@WebServlet(name = "GenreServlet", urlPatterns = "/api/genres")
-public class GenreServlet extends HttpServlet {
+@WebServlet(name = "movies.SingleStarServlet", urlPatterns = "/api/star")
+public class SingleStarServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     // Create a dataSource which registered in web.
@@ -38,6 +39,10 @@ public class GenreServlet extends HttpServlet {
 
         response.setContentType("application/json"); // Response mime type
 
+        String id = request.getParameter("id");
+
+        request.getServletContext().log("getting id: " + id);
+
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
 
@@ -47,8 +52,21 @@ public class GenreServlet extends HttpServlet {
             // Declare our statement
             //Statement statement = conn.createStatement();
 
-            String query = "SELECT name FROM genres ORDER BY name ASC";
+            String query = "SELECT s.id, s.name, s.birthYear, " +
+                    "GROUP_CONCAT(DISTINCT CONCAT(m.id, '__ ', m.title) " +
+                                    "ORDER BY m.year IS NULL, m.year DESC, m.title ASC SEPARATOR '\n') AS movies " +
+                    //
+                    "FROM stars s " +
+                    "LEFT JOIN stars_in_movies sim ON s.id = sim.starId " +
+                    "LEFT JOIN movies m ON sim.movieId = m.id " +
+                    "WHERE s.id = ? " +
+                    "GROUP BY s.id, s.name, s.birthYear";
+
             PreparedStatement statement = conn.prepareStatement(query);
+
+            // Set the parameter represented by "?" in the query to the id we get from url,
+            // num 1 indicates the first "?" in the query
+            statement.setString(1, id);
 
             // Perform the query
             ResultSet rs = statement.executeQuery();
@@ -57,11 +75,41 @@ public class GenreServlet extends HttpServlet {
 
             // Iterate through each row of rs
             while (rs.next()) {
-                String genreName = rs.getString("name");
+                String starId = rs.getString("id");
+                String name = rs.getString("name");
+                Integer birthYear = (Integer) rs.getObject("birthYear");
+                String movies[] = rs.getString("movies").split("\n");
+                //String movieIds[] = rs.getString("movieIds").split(",");
+                //String titles[] = rs.getString("movieTitles").split(",");
 
                 // Create a JsonObject based on the data we retrieve from rs
                 JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("name", genreName);
+                jsonObject.addProperty("starId", starId);
+                jsonObject.addProperty("name", name);
+
+                if (birthYear != null) {
+                    jsonObject.addProperty("birthYear", birthYear);
+                }
+                else {
+                    jsonObject.addProperty("birthYear", "N/A");
+                }
+
+                JsonArray moviesArray = new JsonArray();
+
+                for (String movie : movies)
+                {
+                    String[] parts = movie.split("__ ");
+                    if (parts.length < 2) {
+                        // skip this entry or handle gracefully
+                        continue;
+                    }
+                    JsonObject movieJsonObject = new JsonObject();
+                    movieJsonObject.addProperty("movieId", parts[0].trim());
+                    movieJsonObject.addProperty("title", parts[1].trim());
+                    moviesArray.add(movieJsonObject);
+                }
+
+                jsonObject.add("movies", moviesArray);
 
                 jsonArray.add(jsonObject);
             }
@@ -82,7 +130,7 @@ public class GenreServlet extends HttpServlet {
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("errorMessage", e.getMessage());
             out.write(jsonObject.toString());
-
+            request.getServletContext().log("Error:", e);
             // Set response status to 500 (Internal Server Error)
             response.setStatus(500);
         } finally {

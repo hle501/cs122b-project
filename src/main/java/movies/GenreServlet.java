@@ -1,10 +1,10 @@
+package movies;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
-
-import jakarta.annotation.Resource;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -15,17 +15,14 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.sql.PreparedStatement;
 
-@WebServlet(name = "MetaDataServlet", urlPatterns = "/_dashboard/api/metadata")
-public class MetaDataServlet extends HttpServlet {
+@WebServlet(name = "movies.GenreServlet", urlPatterns = "/api/genres")
+public class GenreServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     // Create a dataSource which registered in web.
-    //@Resource(name = "jdbc/moviedb")
     private DataSource dataSource;
-
 
     public void init(ServletConfig config) {
         try {
@@ -51,10 +48,7 @@ public class MetaDataServlet extends HttpServlet {
             // Declare our statement
             //Statement statement = conn.createStatement();
 
-            String query = "SELECT TABLE_NAME AS 'table', COLUMN_NAME AS 'column', DATA_TYPE AS type " +
-                    "FROM information_schema.columns " +
-                    "WHERE table_schema = 'moviedb' " +
-                    "ORDER BY 'table'";
+            String query = "SELECT name FROM genres ORDER BY name ASC";
             PreparedStatement statement = conn.prepareStatement(query);
 
             // Perform the query
@@ -64,14 +58,11 @@ public class MetaDataServlet extends HttpServlet {
 
             // Iterate through each row of rs
             while (rs.next()) {
-                String tableName = rs.getString("table");
-                String columnName = rs.getString("column");
-                String dataType = rs.getString("type");
+                String genreName = rs.getString("name");
+
                 // Create a JsonObject based on the data we retrieve from rs
                 JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("table", tableName);
-                jsonObject.addProperty("column", columnName);
-                jsonObject.addProperty("type", dataType);
+                jsonObject.addProperty("name", genreName);
 
                 jsonArray.add(jsonObject);
             }
@@ -89,7 +80,6 @@ public class MetaDataServlet extends HttpServlet {
         } catch (Exception e) {
 
             // Write error message JSON object to output
-            e.printStackTrace();
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("errorMessage", e.getMessage());
             out.write(jsonObject.toString());

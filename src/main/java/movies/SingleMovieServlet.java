@@ -1,4 +1,4 @@
-//package main.java;
+package movies;//package main.java;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -16,12 +16,9 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.Arrays;
 
-import static java.lang.System.out;
-
-@WebServlet(name = "SingleMovieServlet", urlPatterns = "/api/movie")
+@WebServlet(name = "movies.SingleMovieServlet", urlPatterns = "/api/movie")
 public class SingleMovieServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 

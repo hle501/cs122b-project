@@ -2,7 +2,7 @@ function loadConfirmation() {
     $.ajax({
         dataType: 'json',
         method: 'GET',
-        url: 'api/confirmation',
+        url: '/api/confirmation',
         success: (result) => handleConfirmation(result)
     });
 }

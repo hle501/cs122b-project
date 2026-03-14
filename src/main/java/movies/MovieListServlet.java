@@ -1,4 +1,4 @@
-//package main.java;
+package movies;//package main.java;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -17,14 +17,15 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.sql.PreparedStatement;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
-@WebServlet(name = "MovieListServlet", urlPatterns = "/api/movies")
+import common.RedisUtil;
+
+@WebServlet(name = "movies.MovieListServlet", urlPatterns = "/api/movies")
 public class MovieListServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
@@ -38,6 +39,8 @@ public class MovieListServlet extends HttpServlet {
         } catch (NamingException e) {
             e.printStackTrace();
         }
+
+        RedisUtil.init();
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
@@ -82,6 +85,28 @@ public class MovieListServlet extends HttpServlet {
         */
 
         response.setContentType("application/json"); // Response mime type
+
+        String username = (String) request.getAttribute("username");
+        String loginTime = (String) request.getAttribute("loginTime");
+        if (username == null) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User not logged in");
+            //response.sendRedirect("login.html");
+            return;
+        }
+
+        String redisKey = "accessCount:" + username;
+        // incr(accessCount:<username>): global per-user counter shared by all star pods.
+        long accessCount = RedisUtil.increment(redisKey);
+
+        // loginTime: This state is shared between login and star services.
+        // Login service stores loginTime in Redis, and star service retrieves the state from LoginFilter.
+        if (loginTime == null || loginTime.isEmpty()) {
+            loginTime = "unknown";
+        }
+        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+        String accessTimestamp = dateFormat.format(new Date());
+        System.out.println("LoginTimeStamp: " + loginTime + ", Timestamp: " + accessTimestamp + ", Username: " + username + ", accessCount: " + accessCount);
+
 
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();

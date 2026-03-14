@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-redis
+  template:
+    metadata:
+      labels:
+        app: my-redis
+    spec:
+      containers:
+        - name: my-redis-container
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: redis
+              containerPort: 6379
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-service
+spec:
+  selector:
+    app: my-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-movies-multi
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: my-movies-multi
+  template:
+    metadata:
+      labels:
+        app: my-movies-multi
+    spec:
+      containers:
+        - name: my-movies-container-multi
+          image: harrisnl/cs122b-winter-2026-one-movies:v1
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+      imagePullSecrets: # Specifies the secret to use for pulling the image (not needed for public images)
+        - name: regcred
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-movies-service-multi
+spec:
+  selector:
+    app: my-movies-multi
+  ports:
+    - name: http
+      port: 8080
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-login-multi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-login-multi
+  template:
+    metadata:
+      labels:
+        app: my-login-multi
+    spec:
+      containers:
+        - name: my-login-container-multi
+          image: harrisnl/cs122b-winter-2026-one-login:v1
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+      imagePullSecrets:
+        - name: regcred
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-login-service-multi
+spec:
+  selector:
+    app: my-login-multi
+  ports:
+    - name: http
+      port: 8080
+  type: ClusterIP

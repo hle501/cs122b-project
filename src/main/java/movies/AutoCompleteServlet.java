@@ -1,3 +1,4 @@
+package movies;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -10,21 +11,16 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.sql.PreparedStatement;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
-@WebServlet(name = "AutoCompleteServlet", urlPatterns = "/api/autocomplete")
+@WebServlet(name = "movies.AutoCompleteServlet", urlPatterns = "/api/autocomplete")
 public class AutoCompleteServlet extends HttpServlet  {
     private static final long serialVersionUID = 1L;
 
@@ -131,7 +127,7 @@ public class AutoCompleteServlet extends HttpServlet  {
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println(e);
-            request.getServletContext().log("Error in AutoCompleteServlet", e);
+            request.getServletContext().log("Error in movies.AutoCompleteServlet", e);
             response.sendError(500, e.getMessage());
         } finally {
             out.close();

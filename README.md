@@ -50,25 +50,25 @@ Demo Video 4.2: https://drive.google.com/file/d/1ptNwvhwSqIYUA3IbbeXFGeYsRenhEhx
 
 Filenames with Prepared Statements:
 
-src/main/java/AddStarServlet
+src/main/java/movies.AddStarServlet
 
-src/main/java/AutoCompleteServlet
+src/main/java/movies.AutoCompleteServlet
 
-src/main/java/EmployeeLoginServlet.java
+src/main/java/login.EmployeeLoginServlet.java
 
-src/main/java/GenreServlet.java
+src/main/java/movies.GenreServlet.java
 
-src/main/java/LoginServlet.java
+src/main/java/login.LoginServlet.java
 
-src/main/java/MetaDataServlet.java
+src/main/java/movies.MetaDataServlet.java
 
-src/main/java/MovieListServlet.java
+src/main/java/movies.MovieListServlet.java
 
-src/main/java/PaymentServlet.java
+src/main/java/movies.PaymentServlet.java
 
-src/main/java/SingleMovieServlet.java
+src/main/java/movies.SingleMovieServlet.java
 
-src/main/java/SingleStarServlet.java
+src/main/java/movies.SingleStarServlet.java
 
 src/main/java/MovieImporter.java
 
@@ -76,27 +76,27 @@ src/main/java/MovieImporter.java
 
 Filenames using JDBC Connection Pooling:
 
-src/main/java/AddMovieServlet
+src/main/java/movies.AddMovieServlet
 
-src/main/java/AddStarServlet
+src/main/java/movies.AddStarServlet
 
-src/main/java/AutoCompleteServlet
+src/main/java/movies.AutoCompleteServlet
 
-src/main/java/EmployeeLoginServlet.java
+src/main/java/login.EmployeeLoginServlet.java
 
-src/main/java/GenreServlet.java
+src/main/java/movies.GenreServlet.java
 
-src/main/java/LoginServlet.java
+src/main/java/login.LoginServlet.java
 
-src/main/java/MetaDataServlet.java
+src/main/java/movies.MetaDataServlet.java
 
-src/main/java/MovieListServlet.java
+src/main/java/movies.MovieListServlet.java
 
-src/main/java/PaymentServlet.java
+src/main/java/movies.PaymentServlet.java
 
-src/main/java/SingleMovieServlet.java
+src/main/java/movies.SingleMovieServlet.java
 
-src/main/java/SingleStarServlet.java
+src/main/java/movies.SingleStarServlet.java
 
 #### Explain how Connection Pooling is utilized in the Fabflix code.
 
@@ -115,29 +115,29 @@ src/main/webapp/META-INF/context.xml
 
 Read/Write Routing (Master):
 
-src/main/java/AddMovieServlet
+src/main/java/movies.AddMovieServlet
 
-src/main/java/AddStarServlet
+src/main/java/movies.AddStarServlet
 
-src/main/java/PaymentServlet.java
+src/main/java/movies.PaymentServlet.java
 
 Read Routing (Slave):
 
-src/main/java/AutoCompleteServlet
+src/main/java/movies.AutoCompleteServlet
 
-src/main/java/EmployeeLoginServlet.java
+src/main/java/login.EmployeeLoginServlet.java
 
-src/main/java/GenreServlet.java
+src/main/java/movies.GenreServlet.java
 
-src/main/java/LoginServlet.java
+src/main/java/login.LoginServlet.java
 
-src/main/java/MetaDataServlet.java
+src/main/java/movies.MetaDataServlet.java
 
-src/main/java/MovieListServlet.java
+src/main/java/movies.MovieListServlet.java
 
-src/main/java/SingleMovieServlet.java
+src/main/java/movies.SingleMovieServlet.java
 
-src/main/java/SingleStarServlet.java
+src/main/java/movies.SingleStarServlet.java
 
 #### How read/write requests were routed to Master/Slave SQL?
 
@@ -169,23 +169,23 @@ Demo Video 3: https://drive.google.com/file/d/1h-K2KRMhFicYUT-4rcNgMCYjmhOG2YjP/
 
 Filenames with Prepared Statements:
 
-AddStarServlet
+movies.AddStarServlet
 
-EmployeeLoginServlet.java
+login.EmployeeLoginServlet.java
 
-GenreServlet.java
+movies.GenreServlet.java
 
-LoginServlet.java
+login.LoginServlet.java
 
-MetaDataServlet.java
+movies.MetaDataServlet.java
 
-MovieListServlet.java
+movies.MovieListServlet.java
 
-PaymentServlet.java
+movies.PaymentServlet.java
 
-SingleMovieServlet.java
+movies.SingleMovieServlet.java
 
-SingleStarServlet.java
+movies.SingleStarServlet.java
 
 MovieImporter.java
 
@@ -195,7 +195,7 @@ Inconsistent data report is located in report.txt in the project root folder.
 
 Project 2
 
-In MovieListServlet.java, I used LIKE predicates for searching the substring of a movie title, director, and star and for browsing genres and titles based on their first letter.
+In movies.MovieListServlet.java, I used LIKE predicates for searching the substring of a movie title, director, and star and for browsing genres and titles based on their first letter.
 
 The structure of the query string I used: 
 
