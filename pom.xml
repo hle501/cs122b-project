@@ -42,7 +42,6 @@
     </dependencies>
     <build>
         <finalName>cs122b-winter-2026-one</finalName>
-        <sourceDirectory>${endpointDir}</sourceDirectory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -96,6 +95,8 @@
                         <configuration>
                             <sources>
                                 <source>src/main/java/common</source>
+                                <source>src/main/java/movies</source>
+                                <source>src/main/java/login</source>
                             </sources>
                         </configuration>
                     </execution>

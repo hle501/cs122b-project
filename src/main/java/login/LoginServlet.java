@@ -3,6 +3,7 @@ package login;//package main.java;
 import common.RedisUtil;
 import com.google.gson.JsonObject;
 import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,18 +31,19 @@ public class LoginServlet extends HttpServlet {
     //@Resource(name = "jdbc/moviedb")
     private DataSource dataSource;
 
-    public void init(ServletConfig config) {
+    @Override
+    public void init(ServletConfig config) throws ServletException {
+        super.init(config);
         try {
             dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/slave");
         } catch (NamingException e) {
             e.printStackTrace();
         }
+        RedisUtil.init();
     }
 
     private static final int SESSION_TTL_SECONDS = 24 * 60 * 60;
-    public void init() {
-        RedisUtil.init();
-    }
+
 
 
     /**
