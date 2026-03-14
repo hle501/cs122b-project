@@ -83,15 +83,23 @@ public class LoginFilter implements Filter {
             return;
         }
 
-
+        // Parse the JSON and attach it to the request so the Servlet can see it
         JsonObject sessionObject = JsonParser.parseString(sessionJson).getAsJsonObject();
+        request.setAttribute("username", sessionObject.get("username").getAsString());
+        request.setAttribute("loginTime", sessionObject.get("loginTime").getAsString());
 
-        String userRole = sessionObject.has("role") ? sessionObject.get("role").getAsString() : "customer";
+// Now let the request proceed to the MovieListServlet
+        //chain.doFilter(request, response);
+
+
+        //JsonObject sessionObject = JsonParser.parseString(sessionJson).getAsJsonObject();
+
+        //String userRole = sessionObject.has("role") ? sessionObject.get("role").getAsString() : "customer";
         if (uri.toLowerCase().contains("_dashboard")) {
             // Assume you stored a 'login.User' object or a 'role' string in the session
             // If the role isn't 'employee', block them
             //String userRole = (String) httpRequest.getSession().getAttribute("role");
-
+            String userRole = sessionObject.has("role") ? sessionObject.get("role").getAsString() : "customer";
             if (!"employee".equals(userRole)) {
                 // Redirect customers away from the dashboard
                 String referrer = httpRequest.getHeader("Referer");
@@ -118,6 +126,10 @@ public class LoginFilter implements Filter {
          Always allow your own login related requests(html, js, servlet, etc..)
          You might also want to allow some CSS files, etc..
          */
+
+
+
+
         /**
         return uri.endsWith("login.html")
                 || uri.endsWith("login.js")
