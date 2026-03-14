@@ -1,5 +1,43 @@
 # cs122b-winter-2026-one
 
+Project 5
+
+Demo Video 5: https://drive.google.com/file/d/1v1sg9C9FDWC-0aCuk5rJr88d7zm_Bvcq/view?usp=sharing
+
+Service: my-login-service-multi
+
+/api/login
+
+/_dashboard/api/login
+
+Service: my-movies-service-multi
+
+/api/movies
+
+/api/movie
+
+/api/star
+
+/api/cart
+
+/api/payment
+
+/api/confirmation
+
+/api/autocomplete
+
+/api/genres
+
+/_dashboard/api/metadata
+
+/_dashboard/api/add_movie
+
+/_dashboard/api/add_star
+
+Service: redis-service 
+
+N/A
+
 Project 4
 
 Demo Video 4.1: https://drive.google.com/file/d/1P1SJ-A3K2X3i7WAC1WIRMu5b9BxVNnaN/view?usp=sharing 
