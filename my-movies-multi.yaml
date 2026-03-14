@@ -40,19 +40,19 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: my-movies
+  name: my-movies-multi
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: my-movies
+      app: my-movies-multi
   template:
     metadata:
       labels:
-        app: my-movies
+        app: my-movies-multi
     spec:
       containers:
-        - name: my-movies-container
+        - name: my-movies-container-multi
           image: harrisnl/cs122b-winter-2026-one-movies:v1
           imagePullPolicy: Always
           ports:
@@ -68,10 +68,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: my-movies-service
+  name: my-movies-service-multi
 spec:
   selector:
-    app: my-movies
+    app: my-movies-multi
   ports:
     - name: http
       port: 8080
@@ -80,19 +80,19 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: my-login
+  name: my-login-multi
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: my-login
+      app: my-login-multi
   template:
     metadata:
       labels:
-        app: my-login
+        app: my-login-multi
     spec:
       containers:
-        - name: my-login-container
+        - name: my-login-container-multi
           image: harrisnl/cs122b-winter-2026-one-login:v1
           imagePullPolicy: Always
           ports:
@@ -108,10 +108,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: my-login-service
+  name: my-login-service-multi
 spec:
   selector:
-    app: my-login
+    app: my-login-multi
   ports:
     - name: http
       port: 8080

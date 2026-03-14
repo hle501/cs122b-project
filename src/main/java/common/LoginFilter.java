@@ -85,6 +85,7 @@ public class LoginFilter implements Filter {
 
 
         JsonObject sessionObject = JsonParser.parseString(sessionJson).getAsJsonObject();
+
         String userRole = sessionObject.has("role") ? sessionObject.get("role").getAsString() : "customer";
         if (uri.toLowerCase().contains("_dashboard")) {
             // Assume you stored a 'login.User' object or a 'role' string in the session

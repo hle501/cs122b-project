@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1             # Specifies Ingress API version
 kind: Ingress                                # Defines this resource as an Ingress
 metadata:
-  name: my-movie-ingress                # Names this Ingress resource
+  name: my-movie-ingress-multi                # Names this Ingress resource
   namespace: default                         # Places this Ingress in the 'default' namespace
   annotations:
     # Sticky-session affinity annotations are intentionally omitted.
@@ -18,20 +18,20 @@ spec:
             pathType: Prefix                  # Requests beginning with '/api/login' go here
             backend:
               service:
-                name: my-login-service    # Name of the Service receiving traffic
+                name: my-login-service-multi    # Name of the Service receiving traffic
                 port:
                   number: 8080                # Service port to forward traffic to
           - path: /cs122b-winter-2026-one/.*login.*
             pathType: ImplementationSpecific   # Implementation-specific path matching for regex
             backend:
               service:
-                name: my-login-service
+                name: my-login-service-multi
                 port:
                   number: 8080
           - path: /
             pathType: Prefix                  # All other requests matching '/' go here
             backend:
               service:
-                name: my-movies-service     # Name of the Service receiving traffic
+                name: my-movies-service-multi     # Name of the Service receiving traffic
                 port:
                   number: 8080
