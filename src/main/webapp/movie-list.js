@@ -91,7 +91,8 @@ $(document).on("click", ".add-btn", function() {
 
     $.ajax({
         method: "POST",
-        url: "/" + contextPath + "/api/cart",
+        url: "/api/cart",
+        //url: "/" + contextPath + "/api/cart",
         //url: window.location.origin + "/moviedb/api/cart",
         data: {
             movieId: movieId,
@@ -134,7 +135,7 @@ let fromSession = getParameterByName("fromSession") === "true";
 
 function loadMovies() {
     debugger;
-    let url = "api/movies";
+    let url = "/api/movies";
     let params = [];
 
     if (fromSession) {
