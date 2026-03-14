@@ -87,7 +87,7 @@ String.prototype.hashCode = function() {
     return hash;
 };
 
-const contextPath = window.location.pathname.split('/')[1];
+//const contextPath = window.location.pathname.split('/')[1];
 
 // Click handler for Add to Cart button
 $(document).on("click", ".add-btn", function() {
@@ -96,7 +96,8 @@ $(document).on("click", ".add-btn", function() {
 
     $.ajax({
         method: "POST",
-        url: "/" + contextPath + "/api/cart",
+        url: "/api/cart",
+        //url: "/" + contextPath + "/api/cart",
         //url: window.location.origin + "/moviedb/api/cart",
         data: {
             movieId: movieId,
@@ -121,6 +122,6 @@ let movieId = getMovieId('id')
 jQuery.ajax({
     dataType: "json", // Setting return data type
     method: "GET", // Setting request method
-    url: "api/movie?id=" + movieId, // Setting request url, which is mapped by StarsServlet in Stars.java
+    url: "/api/movie?id=" + movieId, // Setting request url, which is mapped by StarsServlet in Stars.java
     success: (resultData) => handleSingleMovieResult(resultData) // Setting callback function to handle data returned successfully by the StarsServlet
 });

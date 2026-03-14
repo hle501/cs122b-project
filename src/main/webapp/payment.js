@@ -7,7 +7,7 @@ $(document).ready(function () {
 
         $.ajax({
             method: "POST",
-            url: "api/payment",
+            url: "/api/payment",
             data: paymentForm.serialize(),
 
             success: function () {
@@ -30,7 +30,7 @@ function loadTotalPrice() {
     $.ajax({
         dataType: "json",
         method: 'GET',
-        url: 'api/cart',
+        url: '/api/cart',
         success: function(result) {
             $('#totalPrice').text("Total: $" + result["total"].toFixed(2));
         }

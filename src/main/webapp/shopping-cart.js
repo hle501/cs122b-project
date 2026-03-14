@@ -2,7 +2,7 @@ function loadCart() {
     $.ajax({
         dataType: 'json',
         method: 'GET',
-        url: 'api/cart',
+        url: '/api/cart',
         success: (result) => handleCartResult(result)
     });
 }
@@ -10,7 +10,7 @@ function loadCart() {
 function updateCart(movieId, action) {
     $.ajax({
         method: 'POST',
-        url: 'api/cart',
+        url: '/api/cart',
         data: {
             movieId: movieId,
             action: action
