@@ -1,42 +1,56 @@
 # cs122b-winter-2026-one
 
-Project 5
+Project 1
 
-Demo Video 5: https://drive.google.com/file/d/1v1sg9C9FDWC-0aCuk5rJr88d7zm_Bvcq/view?usp=sharing
+Demo Project 1 video URL: https://drive.google.com/file/d/1J95aedsjX5DDBQpZRynWYbN_SK_kc-ZZ/view?usp=sharing
 
-Service: my-login-service-multi
+Contribution: Harrison Le - I worked alone on this project.
 
-/api/login
+Project 2
 
-/_dashboard/api/login
+In movies.MovieListServlet.java, I used LIKE predicates for searching the substring of a movie title, director, and star and for browsing genres and titles based on their first letter.
 
-Service: my-movies-service-multi
+The structure of the query string I used: 
 
-/api/movies
+"column_name LIKE '%" + pattern.trim() + "%'"
 
-/api/movie
+The structure for startsWith:
 
-/api/star
+"column_name LIKE '" + pattern.trim() + "%'"
 
-/api/cart
+I added these query strings to the WHERE clause of the main query string to be executed into the result set.
 
-/api/payment
+Demo Project 2 video URL: https://drive.google.com/file/d/1TG85ME2Yi92SI7i5uqKbPp2xXo2PR_xi/view?usp=sharing
 
-/api/confirmation
+Project 3
 
-/api/autocomplete
+Demo Video 3: https://drive.google.com/file/d/1h-K2KRMhFicYUT-4rcNgMCYjmhOG2YjP/view?usp=sharing
 
-/api/genres
+Filenames with Prepared Statements:
 
-/_dashboard/api/metadata
+movies.AddStarServlet
 
-/_dashboard/api/add_movie
+login.EmployeeLoginServlet.java
 
-/_dashboard/api/add_star
+movies.GenreServlet.java
 
-Service: redis-service 
+login.LoginServlet.java
 
-N/A
+movies.MetaDataServlet.java
+
+movies.MovieListServlet.java
+
+movies.PaymentServlet.java
+
+movies.SingleMovieServlet.java
+
+movies.SingleStarServlet.java
+
+MovieImporter.java
+
+Optimization Strategies: The first strategy was loading all existing movies into a HashMap once at the start to check existence in-memory, instead of running SELECT * FROM table for every row to check for duplicates. The second strategy was using ps.addBatch() and ps.executeBatch() in Java to send 1,000+ rows in a single network trip. Compared to sending each record to the DB immediately after parsing, this approach reduces the overhead of individual statement execution.
+
+Inconsistent data report is located in report.txt in the project root folder.
 
 Project 4
 
@@ -163,54 +177,40 @@ The context.xml sets up two resources, jdbc/slave and jdbc/master. The java serv
 | Case 2: HTTP/10 threads                        | ![Case 6](img2/Case6.png)   | 876                         | 447                                  | 446                        | By splitting the load across two instances, performance improved drastically compared to the single-instance version.           |
 | Case 3: HTTP/10 threads/No connection pooling  | ![Case 7](img2/Case7.png)   | 917                         | 517                                  | 509                        | Results similar to Pooling Results. With 10 threads split across 2 machines, the connection overhead is less of a bottleneck than the DB processing itself.           |
 
-Project 3
+Project 5
 
-Demo Video 3: https://drive.google.com/file/d/1h-K2KRMhFicYUT-4rcNgMCYjmhOG2YjP/view?usp=sharing
+Demo Video 5: https://drive.google.com/file/d/1v1sg9C9FDWC-0aCuk5rJr88d7zm_Bvcq/view?usp=sharing
 
-Filenames with Prepared Statements:
+Service: my-login-service-multi
 
-movies.AddStarServlet
+/api/login
 
-login.EmployeeLoginServlet.java
+/_dashboard/api/login
 
-movies.GenreServlet.java
+Service: my-movies-service-multi
 
-login.LoginServlet.java
+/api/movies
 
-movies.MetaDataServlet.java
+/api/movie
 
-movies.MovieListServlet.java
+/api/star
 
-movies.PaymentServlet.java
+/api/cart
 
-movies.SingleMovieServlet.java
+/api/payment
 
-movies.SingleStarServlet.java
+/api/confirmation
 
-MovieImporter.java
+/api/autocomplete
 
-Optimization Strategies: The first strategy was loading all existing movies into a HashMap once at the start to check existence in-memory, instead of running SELECT * FROM table for every row to check for duplicates. The second strategy was using ps.addBatch() and ps.executeBatch() in Java to send 1,000+ rows in a single network trip. Compared to sending each record to the DB immediately after parsing, this approach reduces the overhead of individual statement execution.
+/api/genres
 
-Inconsistent data report is located in report.txt in the project root folder.
+/_dashboard/api/metadata
 
-Project 2
+/_dashboard/api/add_movie
 
-In movies.MovieListServlet.java, I used LIKE predicates for searching the substring of a movie title, director, and star and for browsing genres and titles based on their first letter.
+/_dashboard/api/add_star
 
-The structure of the query string I used: 
+Service: redis-service 
 
-"column_name LIKE '%" + pattern.trim() + "%'"
-
-The structure for startsWith:
-
-"column_name LIKE '" + pattern.trim() + "%'"
-
-I added these query strings to the WHERE clause of the main query string to be executed into the result set.
-
-Demo Project 2 video URL: https://drive.google.com/file/d/1TG85ME2Yi92SI7i5uqKbPp2xXo2PR_xi/view?usp=sharing
-
-Project 1
-
-Demo Project 1 video URL: https://drive.google.com/file/d/1J95aedsjX5DDBQpZRynWYbN_SK_kc-ZZ/view?usp=sharing
-
-Contribution: Harrison Le - I worked alone on this project.
+N/A
