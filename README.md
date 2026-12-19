@@ -1,12 +1,12 @@
 # cs122b-winter-2026-one
 
-Project 1
+## Project 1
 
 Demo Project 1 video URL: https://drive.google.com/file/d/1J95aedsjX5DDBQpZRynWYbN_SK_kc-ZZ/view?usp=sharing
 
 Contribution: Harrison Le - I worked alone on this project.
 
-Project 2
+## Project 2
 
 In movies.MovieListServlet.java, I used LIKE predicates for searching the substring of a movie title, director, and star and for browsing genres and titles based on their first letter.
 
@@ -22,7 +22,7 @@ I added these query strings to the WHERE clause of the main query string to be e
 
 Demo Project 2 video URL: https://drive.google.com/file/d/1TG85ME2Yi92SI7i5uqKbPp2xXo2PR_xi/view?usp=sharing
 
-Project 3
+## Project 3
 
 Demo Video 3: https://drive.google.com/file/d/1h-K2KRMhFicYUT-4rcNgMCYjmhOG2YjP/view?usp=sharing
 
@@ -52,7 +52,7 @@ Optimization Strategies: The first strategy was loading all existing movies into
 
 Inconsistent data report is located in report.txt in the project root folder.
 
-Project 4
+## Project 4
 
 Demo Video 4.1: https://drive.google.com/file/d/1P1SJ-A3K2X3i7WAC1WIRMu5b9BxVNnaN/view?usp=sharing 
 
@@ -177,7 +177,7 @@ The context.xml sets up two resources, jdbc/slave and jdbc/master. The java serv
 | Case 2: HTTP/10 threads                        | ![Case 6](img2/Case6.png)   | 876                         | 447                                  | 446                        | By splitting the load across two instances, performance improved drastically compared to the single-instance version.           |
 | Case 3: HTTP/10 threads/No connection pooling  | ![Case 7](img2/Case7.png)   | 917                         | 517                                  | 509                        | Results similar to Pooling Results. With 10 threads split across 2 machines, the connection overhead is less of a bottleneck than the DB processing itself.           |
 
-Project 5
+## Project 5
 
 Demo Video 5: https://drive.google.com/file/d/1v1sg9C9FDWC-0aCuk5rJr88d7zm_Bvcq/view?usp=sharing
 
