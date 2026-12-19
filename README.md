@@ -58,7 +58,7 @@ Demo Video 4.1: https://drive.google.com/file/d/1P1SJ-A3K2X3i7WAC1WIRMu5b9BxVNna
 
 Demo Video 4.2: https://drive.google.com/file/d/1ptNwvhwSqIYUA3IbbeXFGeYsRenhEhxc/view?usp=sharing
 
-# Connection Pooling
+### Connection Pooling
 
 #### Include the filename/path of all code/configuration files in GitHub of using JDBC Connection Pooling.
 
@@ -121,7 +121,7 @@ Connection conn = dataSource.getConnection() is used in the try-catch block to g
 
 The two backend SQLs have different purposes and can share the workload since connection pooling is managing two different streams of data. When the workload is shared, the backend SQLs are getting less overwhelmed and if one of them crashes, the pooling can rely on the other backend.
 
-# Master/Slave
+### Master/Slave
 
 ### Include the filename/path of all code/configuration files in GitHub of routing queries to Master/Slave SQL.
 
@@ -157,12 +157,12 @@ src/main/java/movies.SingleStarServlet.java
 
 The context.xml sets up two resources, jdbc/slave and jdbc/master. The java servlets that reads the database looks up "java:comp/env/jdbc/slave" for its slave instance. The java servlets that writes to the database looks up "java:comp/env/jdbc/master" for its master instance.
 
-- # JMeter TS/TJ Time Logs
+- ### JMeter TS/TJ Time Logs
     - #### Instructions of how to use the `log_processing.*` script to process the JMeter logs.
      Run cd /var/lib/tomcat10/webapps/cs122b-winter-2026-one/ to find performance_log.txt. Then run sudo python3 log_processing.py performance_log.txt to get ts and tj.
   When doing the scaled section, run cat /var/lib/tomcat10/webapps/cs122b-winter-2026-one/performance_log.txt in the slave terminal. Run nano slave_log.txt in the master terminal and copy content from slave performance_log to slave_log.txt. Run cat performance_log.txt slave_log.txt > combined_scaled.txt and python3 log_processing.py combined_scaled.txt.
 
-- # JMeter TS/TJ Time Measurement Report
+- ### JMeter TS/TJ Time Measurement Report
 
 | **Single-instance Version Test Plan**          | **Graph Results Screenshot** | **Average Query Time(ms)** | **Average Search Servlet Time(ms)** | **Average JDBC Time(ms)** | **Analysis** |
 |------------------------------------------------|------------------------------|----------------------------|-------------------------------------|---------------------------|--------------|
